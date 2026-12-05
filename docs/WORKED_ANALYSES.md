@@ -119,3 +119,35 @@ client acceptance check, not a server reservation or transaction: an earlier
 successful call remains charged if a later one fails. Nothing is replayed.
 The script neither subtracts dividend PV from spot nor substitutes continuous
 yield, and it never computes authoritative prices or IV locally.
+
+## Where is a target reached, and what remains unresolved?
+
+[Solver coverage](../examples/solver_coverage.py) constructs explicit price,
+signed position-P&L and per-option delta targets. All seven solve coordinates
+have visible synthetic bounds. Volatility solves require the delta target;
+use the IV operation for a price-for-volatility question.
+
+```sh
+python examples/solver_coverage.py
+python examples/solver_coverage.py --target price --value 10 --execute --plot target.png
+python examples/solver_coverage.py --target pnl --value 0 --coordinate spot --execute
+python examples/solver_coverage.py --target delta --value 0.7 --coordinate volatility --execute
+```
+
+Each command makes one quote and, only with `--execute`, one capped solve.
+No local grid scan, root-finder or hidden re-pricing request is added to draw
+the picture. `--max-cu` selects an execution ceiling; evaluation counts are
+work evidence, never a multiplier for customer CU charges.
+
+The table exposes every point/interval boundary, bracket/refinement evidence,
+sign region, unresolved cell, coverage basis and fixed search profile.
+The chart is a **coverage strip, not a target-function curve**. Dashed lines
+mark reported point boundaries, shaded intervals are sampled target evidence,
+and hatched cells remain unresolved. A missing root under incomplete coverage
+is not evidence of no solution. Even resolved coverage is relative to scan
+resolution; narrower features can be missed. Unknown evidence variants remain
+visible in text and are refused by the chart rather than silently approximated.
+
+Price targets are USD per share. Position P&L uses two contracts, multiplier
+100 and the base model mark, not trade entry; delta targets are unscaled
+per-option derivatives. `--json` also prints the full response and metadata.

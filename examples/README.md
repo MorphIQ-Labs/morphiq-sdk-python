@@ -57,6 +57,9 @@ The [option-chain](option_chain_analysis.py) recipe adds explicit IV/Greeks batc
 comparisons and optional smile/sensitivity charts. The
 [cash-dividend comparison](cash_dividend_comparison.py) holds the finite-difference
 algorithm constant and requires an explicit whole-recipe execution budget.
+The [solver coverage recipe](solver_coverage.py) explains price, position-P&L
+and delta targets, all seven coordinates, reported boundaries and unresolved
+cells, with an optional evidence strip rather than an invented function curve.
 
 Single pricing, implied-volatility and Greek requests are built from the same parts: an `Option` (type, exercise style,
 strike, time to expiry), a `Market` (spot, rates, optional cash dividends), a
