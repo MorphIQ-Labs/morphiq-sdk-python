@@ -26,6 +26,13 @@ including input conversion, scenario ordering, failure handling and stale-data c
 
 ## Scenarios and books
 
+All five workspaces below include a **Visualize saved result (0 requests)**
+action. It reads the last completed response without re-pricing or replaying a
+calculation. Input edits and new Quote/Execute actions clear the old chart.
+Scenario views retain failed-point gaps; book explanation shows separate
+position/expiry/strike partitions; solve views distinguish reported boundaries
+from unresolved coverage without drawing an invented target-function curve.
+
 - [options.revalue](scenarios/revalue.ipynb): editable JSON inputs, separate Quote and Execute actions,
   full result and charge receipts.
 - [options.solve_scenario](scenarios/solve.ipynb): editable JSON inputs, separate Quote and Execute actions,
