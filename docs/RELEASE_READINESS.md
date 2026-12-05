@@ -1,9 +1,42 @@
 # First-release readiness audit — 2026-10-24
 
+## Production acceptance update — 2026-12-05
+
+The 2026-10-24 audit below is a historical snapshot. Production operation
+acceptance has since been recorded for the published SDK 0.3.2 wheel; this
+advances that gate but does **not** complete the launch or five-minute adoption
+acceptance. The complete machine-readable record is
+[2026-12-05-production-acceptance.json](release-evidence/2026-12-05-production-acceptance.json),
+added with [PR #62](https://github.com/MorphIQ-Labs/morphiq-sdk-python/pull/62).
+
+| Identity or result | Verified value |
+| --- | --- |
+| SDK | Published PyPI wheel `0.3.2`, source commit `901e39fb02a72d2a13663add28cd8b25a3e0b611`, SHA-256 `c87017577f4329e307430d5858f25b02fa9b01596b03f5cf9ac282260575d20b` |
+| API | `https://api.morphiqlabs.com`, reported service version `0.10.4`; reviewed schema source commit `bc9cee9540e7b1ac4234138ffd5652c94f7f3ae1`, contract SHA-256 `4c13e31f1ba283a2109d6656d5fd4e25e5c55783f86a3f3f9416c76fb1a5553c` |
+| Production coverage | All 19 listed operations; 78 numerical cases (48 sync, 30 async), including all five batch operations, regime identification and representative zero-charge refusals |
+| Billing evidence | 9,968 CU reported committed in this clean pass; execution charges matched quotes and no receipts had unknown charges |
+
+The wheel was installed in a fresh Python 3.14 interpreter without importing
+from the checkout. The run used synthetic fixtures and worked-example request
+builders; the owner authorized house-account CU spend. It is production
+compatibility/behavior evidence, not an independent evaluator journey, a
+performance or general numerical-accuracy proof, or a net-of-credit ledger
+reconciliation. The production binary digest was not inspected and production
+faults were not injected.
+
+The following acceptance remains open: an independent evaluator's public
+signup/key issuance and first useful result within five minutes; all eight
+recipes and notebook companions on the published package and supported Python
+versions; and a clean-machine pull-and-run journey using the exact published
+notebook image, including its first API result, persistence and separate
+pull/start timing. The owner-authorized operation run does not establish those
+outcomes. The adoption measurement proposal below remains opt-in; no SDK
+telemetry is enabled.
+
 **The candidate works in controlled clean environments, but public release
-acceptance is not complete.** Public installation, distribution, website
-onboarding and published notebook-image gates remain open. This report does not
-authorize publication or mark the five-minute adoption journey complete.
+acceptance is not complete.** Independent onboarding, website SDK integration
+and published notebook-image gates remain open. This report does not mark the
+five-minute adoption journey complete.
 
 ## Publication update — 2026-10-25
 
