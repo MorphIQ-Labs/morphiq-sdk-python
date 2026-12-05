@@ -49,6 +49,11 @@ See [the quickstart](../docs/QUICKSTART.md) and [all feature guides](../docs/REA
 Start Here links to the interactive workspaces; the standalone scripts remain the
 SDK usage demonstrations.
 
+For complete analytical stories with optional visualizations, see the
+[worked risk analyses](../docs/WORKED_ANALYSES.md): a spot/volatility P&L heatmap
+and a four-position book with position, expiry and strike attribution charts.
+Both default to a quote only and require `--execute` for a capped calculation.
+
 Single pricing, implied-volatility and Greek requests are built from the same parts: an `Option` (type, exercise style,
 strike, time to expiry), a `Market` (spot, rates, optional cash dividends), a
 `volatility` or a `market_price`, and a `ModelSelection`. Methods are grouped by
