@@ -69,3 +69,53 @@ quote/execute counts and ceilings, refusal receipts, no replay, optional-import
 isolation, real-zero versus failed-cell plotting, grid association and bucket
 reconciliation. Chart tests use synthetic values or retained native fixtures,
 not another pricing implementation.
+
+## How do IV and Greeks vary across a chain?
+
+[Option-chain analysis](../examples/option_chain_analysis.py) uses five explicitly
+invented call premiums at different strikes, with the same one-year expiry and
+spot 100 USD. It shows the IV smile, delta, gamma and vega where requested.
+No market-data provider or local IV solver is involved.
+
+```sh
+python examples/option_chain_analysis.py
+python examples/option_chain_analysis.py --execute --plot chain.png
+python examples/option_chain_analysis.py --operation implied-volatility --execute
+python examples/option_chain_analysis.py --operation greeks --execute
+python examples/option_chain_analysis.py --operation standard-greeks --execute
+```
+
+Each command makes one quote and, only with `--execute`, one ordered five-item
+batch. The four canonical SDK calls and typed envelope constructions are visible.
+Implied operations solve each premium's IV; forward Greeks use an assumed 20%
+volatility. Do not compare those as if they used identical volatility inputs.
+The output retains solver diagnostics, all returned Greeks, unavailable reasons
+and per-item refusals. Vega is per unit volatility, not per percentage point.
+Failed rows remain gaps in plots, with their original strikes retained.
+
+## What changes when cash dividends are explicit?
+
+[Cash-dividend comparison](../examples/cash_dividend_comparison.py) holds the
+finite-difference algorithm constant while comparing no events to two USD 1/share
+events at 0.25 and 0.75 years. The synthetic American put has spot/strike 100 USD,
+one year remaining, rate 5% and continuous dividend yield zero.
+
+It compares prices at 20% volatility, then IVs under the same invented USD 8
+premium. A difference in IV reflects different dividend assumptions, not different
+observed premiums or a change from BS1993 to finite difference.
+
+```sh
+# Four zero-CU quotes; prints the total conditional execution budget.
+python examples/cash_dividend_comparison.py
+# Explicit zero budget demonstrates refusal before any numerical execution.
+python examples/cash_dividend_comparison.py --execute --max-total-cu 0
+```
+
+For execution, replace the zero budget with an amount you choose after reviewing
+the four quotes, and optionally add `--plot cash-comparison.png`.
+Execution is four sequential single requests; these models do not support batches.
+Each call has its own quoted ceiling and receipt. The whole-recipe budget is a
+client acceptance check, not a server reservation or transaction: an earlier
+successful call remains charged if a later one fails. Nothing is replayed.
+The script neither subtracts dividend PV from spot nor substitutes continuous
+yield, and it never computes authoritative prices or IV locally.
