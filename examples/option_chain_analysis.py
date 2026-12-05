@@ -163,7 +163,7 @@ def plot_results(rows: list[ChainRow], destination: Path) -> None:
         ("IV smile", "Annual volatility (decimal)", [row.iv for row in rows]),
         ("Delta", "Unscaled delta", [row.delta for row in rows]),
         ("Gamma", "Unscaled gamma", [row.gamma for row in rows]),
-        ("Vega", "Per unit volatility, not per percentage point", [row.vega for row in rows]),
+        ("Vega", "Vega / unit volatility", [row.vega for row in rows]),
     ]
     panels = [panel for panel in panels if any(value is not None for value in panel[2])]
     if not panels:
