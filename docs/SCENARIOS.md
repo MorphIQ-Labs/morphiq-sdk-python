@@ -1,6 +1,6 @@
 # Option scenarios and books
 
-These methods target the pinned API 0.10.0 contract. Both `MorphIQ` and
+These methods target the [pinned API v0.10.4 contract](CONTRACT.md). Both `MorphIQ` and
 `AsyncMorphIQ` expose them; every call sends one request without retries.
 Execution, numerical validation, plan permissions and billing remain server-owned.
 Use explicit BSM or BS1993 model selections for these operations.
@@ -64,6 +64,12 @@ retain their index and resolved inputs. Position P&L is the price change times
 signed quantity times multiplier, relative to the **base model mark**.
 It excludes entry cost, fees, financing and currency conversion.
 
+A point whose inputs the model refuses before execution is not billed; a refused
+base fails the request at zero charge. Failures caused by inputs during execution
+keep the committed charge, while a failure on the service's side credits the
+whole revaluation separately in the account ledger. The receipt still reports
+the original committed amount; see [failures and credits](RATE_CARD.md#failures-credits-and-receipts).
+
 ## Option targets and solve coverage
 
 `OptionsSolveScenarioRequest` uses the same base inputs plus `target`, finite
@@ -73,6 +79,10 @@ It excludes entry cost, fees, financing and currency conversion.
 Volatility solves require a Greek target; solve price for volatility with
 `options.implied_volatility` instead. The service validates each model/coordinate
 combination and its domain.
+
+Base and scenario inputs the model refuses produce 422 from both quote and
+execution before reservation or charging. A refusal discovered only at a trial
+during execution retains the solve charge and reports `solve_trial` context.
 
 Build a target with `ScenarioSolveTargetOptionPrice`,
 `ScenarioSolveTargetPositionPnl` (including `ScenarioPosition`) or

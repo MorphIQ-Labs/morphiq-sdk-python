@@ -39,6 +39,12 @@ years. The service owns model selection, premium bounds and schedule support.
 An omitted `model.version` and an empty `market.dividends` stay omitted; the SDK
 does not adjust inputs or prices.
 
+Cash-dividend IV refuses a negative premium, a premium below intrinsic value,
+and an expiry premium different from the payoff before execution, at no charge.
+Testing whether a premium lies inside that model's price band requires pricing
+during execution, so a refusal at that stage keeps the committed charge.
+See [failures and credits](RATE_CARD.md#failures-credits-and-receipts).
+
 ## Interpreting the result
 
 | Field | Meaning |

@@ -1,10 +1,10 @@
 {
   "repository": "https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api",
-  "source_commit": "4872452f5ef06b1bed06a82290d2834909cdb67e",
+  "source_commit": "bc9cee9540e7b1ac4234138ffd5652c94f7f3ae1",
   "source_path": "services/api/openapi.json",
   "contract_version": "0.1.0",
-  "sha256": "5ca0b588b10bf949890da644fc1cb3ee52af6a7fda7f4448287a251385fe6571",
-  "import_method": "Copied byte-for-byte from immutable API source 4872452f5ef06b1bed06a82290d2834909cdb67e, correcting the API 0.10.0 partial-scenario response schema in API MR !278 (#168). The beta wire contract remains 0.1.0; recorded fixture identities are unchanged.",
+  "sha256": "4c13e31f1ba283a2109d6656d5fd4e25e5c55783f86a3f3f9416c76fb1a5553c",
+  "import_method": "Copied byte-for-byte from reviewed API v0.10.4 release source bc9cee9540e7b1ac4234138ffd5652c94f7f3ae1. The production API and developer-site OpenAPI match these bytes (2026-12-05). Changes since the prior snapshot are operation descriptions only; schemas and routes are unchanged. The beta contract remains 0.1.0; recorded fixture identities are unchanged.",
   "covered_operations": [
     "POST /v1/options:price",
     "POST /v1/options:batch-price",

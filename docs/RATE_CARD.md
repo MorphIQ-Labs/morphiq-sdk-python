@@ -59,8 +59,32 @@ or success. The response's `metadata.policy.revision` identifies the quote's
 snapshot. `max_cu` sends `X-MorphIQ-Max-CU`; it accepts an integer from zero
 through 2**64 - 1. An actual quote above the ceiling produces `APIError` with
 status 409 and code `cost_limit_exceeded`, before commitment and at zero charge.
-Equality is allowed. Once execution commits, a subsequent timeout or failure
-retains the committed charge. The SDK never automatically retries.
+Equality is allowed. The SDK never automatically retries.
+
+## Failures, credits and receipts
+
+Pre-execution refusals cost zero. A batch item whose inputs the model refuses
+before execution is returned in place and omitted from the quote and charge.
+Once execution starts, the charge is committed. If execution then fails on the
+service's side, such as a server error, a response it cannot build or a compute
+deadline, the account ledger credits the charge automatically. If any batch or
+revaluation item fails on the service's side, the whole request is credited.
+Input-caused failures during calculation, including a cash-dividend premium
+outside the model's price band, keep the charge. Cancellation or a client
+disconnect alone does not qualify for an automatic credit.
+
+`metadata.billing.charged_cu` still reports the amount committed at execution
+start, **not the net amount after credits**. The credit appears separately in
+the account dashboard's credited total when usage is recorded, possibly after
+the response. A reclaimed funding lease can require operator reconciliation.
+The SDK does not infer a credit, zero the receipt or retry a failed request.
+A client timeout or a missing response leaves execution and charges unknown;
+it does not establish that the server hit its compute deadline.
+Use the request ID and account records for reconciliation. See the
+[service error guide](https://developers.morphiqlabs.com/docs/errors) and
+[current Terms](https://developers.morphiqlabs.com/legal/terms).
+
+## Utility limits
 
 Rate-card calls use separate account rate buckets from execution, with the
 pinned plan's sustained and burst request allowances. Target request/body limits,

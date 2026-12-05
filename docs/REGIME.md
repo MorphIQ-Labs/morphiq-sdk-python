@@ -75,6 +75,11 @@ Regime responses carry the same `metadata` as every other operation. Keep
 `APIError` with server evidence. Transport failures and malformed responses can
 leave execution and charges unknown. Neither client retries automatically.
 
+Server-side failures and compute deadlines after execution starts are credited
+separately in the account ledger. `charged_cu` still reports the committed amount;
+a client timeout or disconnect alone does not establish a credit. See
+[failures and credits](RATE_CARD.md#failures-credits-and-receipts).
+
 See the [client/model reference](API.md) for shared configuration and errors,
 and the [documentation index](README.md) for related features.
 
