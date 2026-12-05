@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.3](https://github.com/MorphIQ-Labs/morphiq-sdk-python/compare/v0.3.2...v0.3.3) (2026-12-05)
+
+
+### Features
+
+* **examples:** compare option chains and cash-dividend assumptions ([#59](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/59)) ([c42c1b7](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/c42c1b791e82140607c77677ecddb5125fc10371))
+* **examples:** explain target boundaries and solver coverage ([#60](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/60)) ([5cdc291](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/5cdc29124205eee833033217aa2c2dc6342f3930))
+* **examples:** visualize scenario risk and book attribution ([#58](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/58)) ([d80f0f7](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/d80f0f70683dd9e5961c7a491cfa699c44a76bce))
+* **notebooks:** visualize saved risk results without API calls ([#61](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/61)) ([b3e8391](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/b3e8391ecd6ffff43f7bb8b5490d6e0c0a351fdc))
+
+
+### Documentation
+
+* reconcile release readiness with production acceptance ([#63](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/63)) ([8624190](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/86241902fabf819deb171e1e080451b833f9b3d8))
+* record full production acceptance and model refusal status ([#62](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/62)) ([b093797](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/b093797e6ba24ff251dea0981b6db3b31cb34585))
+
 ## [0.3.2](https://github.com/MorphIQ-Labs/morphiq-sdk-python/compare/v0.3.1...v0.3.2) (2026-12-05)
 
 
