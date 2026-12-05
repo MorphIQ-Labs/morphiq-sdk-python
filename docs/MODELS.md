@@ -41,8 +41,9 @@ remain the algorithm pins (`model.version`) of the QdFp and cash-dividend models
 `auto` selects BSM for European options and BS1993 for American options without
 cash-dividend events. A nonempty American cash-dividend schedule selects finite
 difference. QdFp requires explicit selection. Unsupported operations and a batch
-containing QdFp or the cash-dividend model receive HTTP 400 (`APIError`); batches
-contain 1–100 items. Account limits may be lower.
+containing QdFp or the cash-dividend model receive HTTP 422
+(`unsupported_operation`, exposed as `APIError`) before numerical execution,
+with zero CUs charged. Batches contain 1–100 items. Account limits may be lower.
 
 A Greek may be omitted with an entry in `greeks.unavailable`, whose value is a
 problem with `code`, `detail` and optionally `field`. Python exposes the omitted

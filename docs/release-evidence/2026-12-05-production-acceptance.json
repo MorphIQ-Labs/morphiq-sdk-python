@@ -1,0 +1,103 @@
+{
+  "status": "passed",
+  "started_at": "2026-12-05T14:18:11.323536+00:00",
+  "finished_at": "2026-12-05T14:19:11.222980+00:00",
+  "sdk": {
+    "version": "0.3.2",
+    "source_commit": "901e39fb02a72d2a13663add28cd8b25a3e0b611",
+    "installation": "Published PyPI wheel in a fresh Python 3.14 interpreter; checkout SDK imports excluded",
+    "wheel_sha256": "c87017577f4329e307430d5858f25b02fa9b01596b03f5cf9ac282260575d20b"
+  },
+  "api": {
+    "base_url": "https://api.morphiqlabs.com",
+    "reported_service_version": "0.10.4",
+    "contract_version": "0.1.0",
+    "contract_sha256": "4c13e31f1ba283a2109d6656d5fd4e25e5c55783f86a3f3f9416c76fb1a5553c",
+    "reviewed_schema_source_commit": "bc9cee9540e7b1ac4234138ffd5652c94f7f3ae1",
+    "production_binary_digest_inspected": false
+  },
+  "inputs": {
+    "scope": "Synthetic committed fixtures and worked-example request builders only",
+    "example_source_commit": "e0468d97b00c80242e60aa70bb4057b65d115830",
+    "private_market_data_used": false
+  },
+  "execution": {
+    "numerical_cases": 78,
+    "sync_cases": 48,
+    "async_cases": 30,
+    "exact_sync_async_pairs": 30,
+    "parity_scope": "Numerical results, solver diagnostics and result model provenance; per-request regime timings excluded",
+    "all_responses_validate_against_deployed_schema": true,
+    "sdk_raw_json_round_trip": true,
+    "response_header_and_metadata_request_ids_match": true,
+    "execution_charges_equal_quotes": true,
+    "reported_committed_cu": 9968,
+    "unknown_charge_receipts": 0,
+    "quote_and_rate_card_charged_cu": 0,
+    "mode": "Sequential paced requests, with each execution capped at its own server quote",
+    "authorization": "Owner authorized house-account CU spend and replayed acceptance requests"
+  },
+  "covered_operations": [
+    "books.explain",
+    "books.revalue",
+    "books.solve_scenario",
+    "models.list",
+    "options.batch_greeks",
+    "options.batch_implied_greeks",
+    "options.batch_implied_volatility",
+    "options.batch_price",
+    "options.batch_standard_greeks",
+    "options.greeks",
+    "options.implied_greeks",
+    "options.implied_volatility",
+    "options.price",
+    "options.revalue",
+    "options.solve_scenario",
+    "options.standard_greeks",
+    "rate_card.get",
+    "rate_card.quote",
+    "series.identify_regime"
+  ],
+  "additional_coverage": [
+    "European BSM and American BS1993 single operations",
+    "QdFp single pricing and implied volatility",
+    "Finite-difference American put price and IV, with no cash events and two cash events, sync and async",
+    "All five ordered batch operations; mixed accepted/refused price items",
+    "Synthetic 512-price regime identification",
+    "Option and book revaluation, book P&L attribution and book scenario solving",
+    "All seven solve coordinates and supported price/position-P&L/delta targets",
+    "Two reported volatility boundaries for a delta target",
+    "25-point spot/volatility heatmap and four-position book request builders"
+  ],
+  "expected_refusals": [
+    {
+      "case": "zero CU ceiling",
+      "http_status": 409,
+      "code": "cost_limit_exceeded",
+      "charged_cu": 0,
+      "request_id": "fr-18ee33d947d513c1-0000000000010655"
+    },
+    {
+      "case": "invalid spot",
+      "http_status": 422,
+      "code": "invalid_field",
+      "charged_cu": 0,
+      "request_id": "fr-18ee33d947d513c1-0000000000010656"
+    },
+    {
+      "case": "unsupported QdFp batch",
+      "http_status": 422,
+      "code": "unsupported_operation",
+      "charged_cu": 0,
+      "request_id": "fr-18ee33d947d513c1-0000000000010657"
+    }
+  ],
+  "receipts_and_case_table": "https://github.com/MorphIQ-Labs/morphiq-sdk-python/pull/61#issuecomment-7439510044",
+  "limits": [
+    "This is production compatibility/behavior acceptance, not a performance measurement or general numerical-accuracy proof.",
+    "Committed CU receipts are not a net-of-credit ledger reconciliation.",
+    "No production faults were injected; automatic failure-credit settlement was not fault-injected.",
+    "The 9968-CU total is this clean pass only; preliminary validation and replay spend is recorded separately in the linked evidence.",
+    "No credentials, account balance or private inputs are included."
+  ]
+}
