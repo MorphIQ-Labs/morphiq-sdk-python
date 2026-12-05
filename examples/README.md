@@ -53,6 +53,10 @@ For complete analytical stories with optional visualizations, see the
 [worked risk analyses](../docs/WORKED_ANALYSES.md): a spot/volatility P&L heatmap
 and a four-position book with position, expiry and strike attribution charts.
 Both default to a quote only and require `--execute` for a capped calculation.
+The [option-chain](option_chain_analysis.py) recipe adds explicit IV/Greeks batch
+comparisons and optional smile/sensitivity charts. The
+[cash-dividend comparison](cash_dividend_comparison.py) holds the finite-difference
+algorithm constant and requires an explicit whole-recipe execution budget.
 
 Single pricing, implied-volatility and Greek requests are built from the same parts: an `Option` (type, exercise style,
 strike, time to expiry), a `Market` (spot, rates, optional cash dividends), a
