@@ -12,6 +12,7 @@ response types, configuration and errors. Methods are grouped by collection:
 
 | Task | Guide | Executable examples |
 | --- | --- | --- |
+| Visualize scenario risk and book P&L drivers | [Worked risk analyses](WORKED_ANALYSES.md) | [Scenario heatmap](../examples/scenario_heatmap.py), [book attribution](../examples/book_risk_attribution.py) |
 | Revalue options and solve targets | [Scenarios](SCENARIOS.md) | [Revalue](../examples/option_revalue.py), [solve](../examples/option_solve.py) |
 | Revalue, explain and solve books | [Books and signed P&L](SCENARIOS.md#books) | [Revalue](../examples/book_revalue.py), [explain](../examples/book_explain.py), [solve](../examples/book_solve.py) |
 | Discover models | [Model capabilities](MODELS.md) | [Public discovery](../examples/list_models.py) |
