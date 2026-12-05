@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/MorphIQ-Labs/morphiq-sdk-python/compare/v0.3.1...v0.3.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **sdk:** align contract and billing guidance with API v0.10.4 ([#56](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/56)) ([dc778b9](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/dc778b9ca3af85b784dbdea8a79b5e910c9fc65e))
+
 ## [0.3.1](https://github.com/MorphIQ-Labs/morphiq-sdk-python/compare/v0.3.0...v0.3.1) (2026-11-25)
 
 
