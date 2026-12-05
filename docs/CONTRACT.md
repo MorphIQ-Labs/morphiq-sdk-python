@@ -10,13 +10,15 @@ coordinates the producer/import workflow with
 [API #106](https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api/-/work_items/106).
 contracts/openapi.json contains the reviewed snapshot byte-for-byte.
 contracts/provenance.json records its digest, API source commit, contract
-version and covered operations. This snapshot includes the API 0.10.0 surface
-and the partial-scenario response correction from
-[API !278](https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api/-/merge_requests/278)
-([#168](https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api/-/work_items/168)),
-commit `4872452f5ef06b1bed06a82290d2834909cdb67e`, SHA-256
-`5ca0b588b10bf949890da644fc1cb3ee52af6a7fda7f4448287a251385fe6571`. It was copied byte-for-byte
-from that immutable source. The beta wire contract version remains
+version and covered operations. This snapshot is from deployed API **v0.10.4**,
+release commit `bc9cee9540e7b1ac4234138ffd5652c94f7f3ae1`, SHA-256
+`4c13e31f1ba283a2109d6656d5fd4e25e5c55783f86a3f3f9416c76fb1a5553c`.
+It was copied byte-for-byte from that immutable reviewed source and matches both
+the production API and developer website's OpenAPI, checked 2026-12-05.
+Since the previous snapshot, only four operation descriptions changed: book
+solve quote naming, cash-dividend premium charging, refused scenario points and
+solve-input preflight. Routes, component schemas and operation coverage are unchanged;
+the existing Python models remain applicable. The beta wire contract version remains
 `0.1.0` (**API v1 · Beta**); API and SDK release versions are separate. The SDK
 treats `metadata.contract.version` as an opaque label (production reports
 `0.1.0`; fixtures recorded from an earlier native build report `v1`) and identifies the exact revision by `metadata.contract.sha256`. SDK tests and builds use the offline snapshot without private
@@ -95,8 +97,8 @@ run in the API's private pipeline with both source identities recorded. Neither
 needs a production key here or establishes a public deployment.
 
 Pricing, Greeks, standard-Greeks, implied-volatility, implied-Greeks, batch and
-model-catalog fixtures contain synthetic inputs evaluated by a native release
-build of the pinned commit (MorphIQ Risk 0.46.1, MorphIQ Analytics 0.7.6) in
+model-catalog fixtures contain synthetic inputs evaluated by the native API
+v0.10.0 release (MorphIQ Risk 0.46.1, MorphIQ Analytics 0.7.6) in
 open admission. Tests verify unscaled Greeks and explicit unavailable-quantity
 reasons, IV solver diagnostics and residual bases, model identity, metadata,
 error evidence and sync/async parity against native JSON. American Auto without

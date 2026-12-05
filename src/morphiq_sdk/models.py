@@ -274,7 +274,11 @@ class RateCardIdentity(_Response):
 
 
 class BillingMetadata(_Response):
-    """Commercial CU evidence. A missing ``charged_cu`` means unreported, not zero."""
+    """Commercial CU evidence, preserving the committed amount before ledger credits.
+
+    A missing ``charged_cu`` means unreported, not zero. Server-side failure
+    credits are recorded separately in the account ledger, not inferred here.
+    """
 
     quoted_cu: int | None = Field(default=None, ge=0)
     charged_cu: int | None = Field(default=None, ge=0)

@@ -197,6 +197,12 @@ commit work before a client timeout; another submission can incur another charge
 missing value means unreported, not zero. `metadata.budget.remaining_estimate_cu`
 is an estimate, not an authoritative balance.
 
+The charge receipt reports the amount committed at execution start. Server-side
+failures and post-start compute deadlines are credited separately in the account
+ledger; the SDK preserves the original receipt. A client timeout or disconnect
+does not by itself establish that a credit is due. Inspect the request ID and
+account records before resubmitting. See [failures and credits](RATE_CARD.md#failures-credits-and-receipts).
+
 Responses preserve additive fields through `model_dump(exclude_unset=True)`.
 The API omits absent members rather than sending null. Response enums may gain
 values; the SDK keeps an unknown value as a string instead of failing.

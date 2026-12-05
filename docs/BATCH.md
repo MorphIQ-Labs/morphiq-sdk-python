@@ -163,6 +163,12 @@ Timeouts and cancellation can occur after execution or charge commitment.
 Cancellation propagates to the async caller without replay. Unknown charges
 remain unknown; use the request ID and account records to reconcile them.
 
+If any item fails on the service's side after commitment, the whole batch charge
+is credited in the account ledger. The aggregate `billing.charged_cu` receipt
+still reports the original committed amount; it is not a net-of-credit balance.
+Input-caused failures during execution keep the charge. See
+[failures and credits](RATE_CARD.md#failures-credits-and-receipts).
+
 ## Tabular analysis
 
 Use the optional [pandas adapter](PANDAS.md) to convert batch results into ordered

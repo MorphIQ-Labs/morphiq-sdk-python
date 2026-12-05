@@ -192,6 +192,11 @@ unreported, not zero. `quoted_cu` is not an additional charge, and
 `remaining_estimate_cu` is not an authoritative account balance. See
 [CU accounting](IMPLIED_GREEKS.md#commercial-cu).
 
+`charged_cu` is the amount committed at execution start, not a net-of-credit
+balance. Server-side failures and post-start compute deadlines are credited
+separately in the account ledger; the SDK never changes the receipt to infer
+that credit. See [failures and credits](RATE_CARD.md#failures-credits-and-receipts).
+
 The API omits absent members; it never sends null. `model_dump(exclude_unset=True)`
 and `model_dump_json(exclude_unset=True)` reproduce what the server sent,
 including additive fields. Response enums may gain values: a value this SDK does

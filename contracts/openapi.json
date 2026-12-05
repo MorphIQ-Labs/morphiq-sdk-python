@@ -5875,7 +5875,7 @@
     },
     "/v1/books:solve-scenario": {
       "post": {
-        "description": "Bounded engine-owned search for every spot level at which one book's modeled P&L, or one strategy's with strategy_id, equals a target under an ordered non-spot scenario. P&L is horizon value minus signed_reference_net_value; the scenario may not contain spot_relative. All solved legs must name one `underlying` and share one stored spot; roll-down may reach but not pass any solved leg's expiry, allowing engine roundoff tolerance at expiry. These constraints are checked before quotation and reservation. Explicit BSM/BS1993 positions, at most 16 (or your account's contract limit if lower), JSON only. The fixed search uses 32 scan intervals and 64 refinements per candidate; every evaluation prices each solved position once. Returns evaluated points, sampled intervals and unresolved coverage, never an assumed unique root. Admitted as a solve request: requires an account with a signed solve schedule. Charged one solve unit per solved position at its model's rate (a strategy solve bills only its members); quote with operation book_scenario_solve. Numerical failure at any trial aborts the solve.",
+        "description": "Bounded engine-owned search for every spot level at which one book's modeled P&L, or one strategy's with strategy_id, equals a target under an ordered non-spot scenario. P&L is horizon value minus signed_reference_net_value; the scenario may not contain spot_relative. All solved legs must name one `underlying` and share one stored spot; roll-down may reach but not pass any solved leg's expiry, allowing engine roundoff tolerance at expiry. These constraints are checked before quotation and reservation. Explicit BSM/BS1993 positions, at most 16 (or your account's contract limit if lower), JSON only. The fixed search uses 32 scan intervals and 64 refinements per candidate; every evaluation prices each solved position once. Returns evaluated points, sampled intervals and unresolved coverage, never an assumed unique root. Admitted as a solve request: requires an account with a signed solve schedule. Charged one solve unit per solved position at its model's rate (a strategy solve bills only its members); quote with operation books.solve_scenario. Numerical failure at any trial aborts the solve.",
         "operationId": "booksSolveScenario",
         "parameters": [
           {
@@ -8553,7 +8553,7 @@
     },
     "/v1/options:implied-volatility": {
       "post": {
-        "description": "Solves the volatility at which the selected model reproduces `market_price`, and returns it with the iteration count, the repricing residual and its basis, and whether the solve left its primary path. A premium outside the model's no-arbitrage range is refused before execution. JSON or Protobuf. Charged at the resolved model's implied-volatility rate.",
+        "description": "Solves the volatility at which the selected model reproduces `market_price`, and returns it with the iteration count, the repricing residual and its basis, and whether the solve left its primary path. A premium outside the model's no-arbitrage range is refused before execution at no charge, except that the cash-dividend model compares a premium with its price band during execution and keeps that charge. JSON or Protobuf. Charged at the resolved model's implied-volatility rate.",
         "operationId": "optionsImpliedVolatility",
         "parameters": [
           {
@@ -9213,7 +9213,7 @@
     },
     "/v1/options:revalue": {
       "post": {
-        "description": "Reprice one option at explicit points using BSM or BS1993. JSON only. Requires price-batch entitlement. Base plus scenarios counts against the batch limit and is charged as one price batch. Validation rejects the entire request before reservation; numerical failures at individual points are returned in order. Base pricing failure fails the request. No target solver, portfolio aggregation or live market data is included.",
+        "description": "Reprice one option at explicit points using BSM or BS1993. JSON only. Requires price-batch entitlement. Base plus scenarios counts against the batch limit and the base and every admitted point are charged as one price batch. Validation rejects the entire request before reservation. A point whose inputs the pricing model refuses is returned in order as an error and is not billed; numerical failures during execution are also returned in order and keep the charge, unless the failure is on our side, which is credited automatically. A refused base fails the request with no charge; a base pricing failure during execution fails the request, keeping the charge when the inputs cause it and crediting it when the failure is ours. No target solver, portfolio aggregation or live market data is included.",
         "operationId": "optionsRevalue",
         "parameters": [
           {
@@ -9530,7 +9530,7 @@
     },
     "/v1/options:solve-scenario": {
       "post": {
-        "description": "Bounded engine-owned target solve for explicit BSM/BS1993 options over one coordinate: spot, strike, time_to_expiry, elapsed_time, rate, dividend_yield or (Greek targets only) volatility (default spot). Targets are an option price, a position P&L or a per-option Greek. JSON only. Returns evaluated points, sampled intervals and unresolved coverage, never an assumed unique/global root. The fixed scenario_solve/1 profile uses 32 scan intervals and 64 refinements per candidate. The approved flat rate is 100 CU per BSM request or 200 CU per BS1993 request, independent of pricing evaluations, target kind or returned boundaries. A free quote determines the exact conditional charge before reservation without running the solver. Requires an account with the matching signed solve schedule; documentation does not imply live availability. Price-batch entitlement alone does not grant solver access. Numerical failure at any trial aborts the solve.",
+        "description": "Bounded engine-owned target solve for explicit BSM/BS1993 options over one coordinate: spot, strike, time_to_expiry, elapsed_time, rate, dividend_yield or (Greek targets only) volatility (default spot). Targets are an option price, a position P&L or a per-option Greek. JSON only. Returns evaluated points, sampled intervals and unresolved coverage, never an assumed unique/global root. Base and scenario inputs the pricing model refuses return 422 from quotes and execution, before reservation or charging. The fixed scenario_solve/1 profile uses 32 scan intervals and 64 refinements per candidate. The approved flat rate is 100 CU per BSM request or 200 CU per BS1993 request, independent of pricing evaluations, target kind or returned boundaries. A free quote determines the exact conditional charge before reservation without running the solver. Requires an account with the matching signed solve schedule; documentation does not imply live availability. Price-batch entitlement alone does not grant solver access. Numerical failure at any trial aborts the solve.",
         "operationId": "optionsSolveScenario",
         "parameters": [
           {
