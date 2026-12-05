@@ -44,6 +44,16 @@ replace a tag. Keep its `autorelease: pending` / `autorelease: tagged` labels in
 If an already released version needs correction, merge a fix and release a new
 version. Never overwrite an existing release's identity.
 
+If commit-signature policy rejects a generated proposal, preserve its exact Git
+tree in a signed commit and verify tree equality before review. Push it normally
+to the canonical remote head
+`release-please--branches--main--components--morphiq-sdk`; the local working
+branch may have a different name. The release PR must use that canonical remote
+head, its generated title and the `autorelease: pending` label. Release Please
+rejects arbitrary PR head names during tagging even when the version, manifest,
+changelog and required checks are correct. Do not work around that rejection by
+creating a release tag manually or weakening signature protection.
+
 Package publication is enabled in `.github/workflows/publish.yml`. The public
 SDK, examples and notebooks use MIT. Version `0.1.0` was published to TestPyPI
 and PyPI through trusted publishing on 2026-10-25. Both environments restrict
