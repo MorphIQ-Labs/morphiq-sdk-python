@@ -151,3 +151,13 @@ visible in text and are refused by the chart rather than silently approximated.
 Price targets are USD per share. Position P&L uses two contracts, multiplier
 100 and the base model mark, not trade entry; delta targets are unscaled
 per-option derivatives. `--json` also prints the full response and metadata.
+
+## Interactive companions
+
+The existing [scenario and book workbooks](../notebooks/README.md#scenarios-and-books)
+retain editable inputs, separate Quote/Execute controls, raw responses and
+receipt history. Each now adds an explicit **Visualize saved result (0 requests)**
+action for position contributions, attribution partitions or solve-coverage
+evidence. It never calls the API or a local numerical engine. Input edits and
+new quote/execution actions clear the visualization; the source request identity
+is printed with every view.

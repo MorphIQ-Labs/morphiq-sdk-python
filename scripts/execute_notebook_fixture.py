@@ -44,13 +44,20 @@ def workspace_exercise(filename: str, prices: list[float]) -> str:
     if filename.startswith(("scenarios/", "books/")):
         return """
 assert receipts == [] and last_response is None and execute_button.disabled
+visualize_button.click()
+assert visual_request_id is None and receipts == []
 quote_button.click()
 assert len(receipts) == 1 and not execute_button.disabled
 execute_button.click()
 assert len(receipts) == 2 and last_response is not None
 assert quote_state is None and execute_button.disabled
+visualize_button.click()
+assert visual_request_id == last_response.metadata.request_id and len(receipts) == 2
+visualize_button.click()
+assert visual_request_id == last_response.metadata.request_id and len(receipts) == 2
 inputs.value += " "
 assert last_response is None and len(receipts) == 2
+assert visual_request_id is None
 """
     if filename == "pricing/options.ipynb":
         return """

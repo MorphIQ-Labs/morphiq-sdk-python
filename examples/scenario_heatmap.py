@@ -20,6 +20,7 @@ from morphiq_sdk import (
     Option,
     OptionsRevalueRequest,
     OptionsRevalueResponse,
+    ResponseError,
     ScenarioError,
     ScenarioPoint,
     ScenarioPosition,
@@ -146,6 +147,9 @@ def main() -> None:
         raise SystemExit(1) from None
     except MorphIQError as error:
         print(error)
+        if isinstance(error, ResponseError) and error.metadata is not None:
+            print("Request ID:", error.metadata.request_id)
+            print("Committed CU:", error.metadata.charged_cu)
         print("Execution or charges may be unknown. No retry was attempted.")
         raise SystemExit(1) from None
 

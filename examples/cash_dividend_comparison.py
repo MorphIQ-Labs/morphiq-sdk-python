@@ -20,6 +20,7 @@ from morphiq_sdk import (
     Option,
     OptionsImpliedVolatilityRequest,
     OptionsPriceRequest,
+    ResponseError,
 )
 
 LABELS = ("No cash events", "Two cash events")
@@ -160,6 +161,9 @@ def main() -> None:
         raise SystemExit(1) from None
     except MorphIQError as error:
         print(error)
+        if isinstance(error, ResponseError) and error.metadata is not None:
+            print("Request ID:", error.metadata.request_id)
+            print("Committed CU:", error.metadata.charged_cu)
         print("This call's outcome may be unknown; retain earlier receipts. No retry attempted.")
         raise SystemExit(1) from None
 
