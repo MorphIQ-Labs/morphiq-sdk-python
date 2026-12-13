@@ -198,9 +198,9 @@ def test_standard_batch_ceiling_and_partial_greeks_dataframe():
     from morphiq_sdk.pandas import batch_to_frames
 
     request = OptionsStandardGreeksRequest.model_validate(STANDARD[0]["request"])
-    assert len(OptionsBatchStandardGreeksRequest(items=[request] * 100).items) == 100
+    assert len(OptionsBatchStandardGreeksRequest(items=[request] * 500).items) == 500
     with pytest.raises(ValidationError):
-        OptionsBatchStandardGreeksRequest(items=[request] * 101)
+        OptionsBatchStandardGreeksRequest(items=[request] * 501)
     partial = copy.deepcopy(STANDARD[0]["response"]["result"])
     partial["greeks"].pop("rho")
     partial["greeks"]["delta"] = 0.0

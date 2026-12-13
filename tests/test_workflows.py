@@ -235,7 +235,7 @@ def test_validate_entire_plan_before_network_and_snapshot_inputs(operation, batc
     factory, request_type = OPERATIONS[operation]
     requests = request_type.model_validate(batch_cases[operation]["request"]).items
     with MorphIQ(api_key="workflow-test") as client:
-        for size in [0, -1, True, 1.5, 101]:
+        for size in [0, -1, True, 1.5, 501]:
             with pytest.raises(ValueError):
                 getattr(client.options, factory)(requests, chunk_size=size)
         assert getattr(client.options, factory)(requests, chunk_size=100).planned_chunk_count == 1

@@ -43,7 +43,7 @@ cash-dividend events. A nonempty American cash-dividend schedule selects finite
 difference. QdFp requires explicit selection. Unsupported operations and a batch
 containing QdFp or the cash-dividend model receive HTTP 422
 (`unsupported_operation`, exposed as `APIError`) before numerical execution,
-with zero CUs charged. Batches contain 1–100 items. Account limits may be lower.
+with zero CUs charged. Batches contain 1–500 items. Plan and account limits may be lower: Free 10, Standard 100, Pro 500.
 
 A Greek may be omitted with an entry in `greeks.unavailable`, whose value is a
 problem with `code`, `detail` and optionally `field`. Python exposes the omitted

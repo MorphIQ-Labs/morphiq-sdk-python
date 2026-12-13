@@ -87,10 +87,10 @@ def test_batch_inputs_revalidate_edits_without_plan_assumptions(index, batch_cas
     with pytest.raises(ValidationError):
         cls(items=[])
     with pytest.raises(ValidationError):
-        cls(items=[values[0]] * 101)
+        cls(items=[values[0]] * 501)
     with pytest.raises(ValidationError):
         cls.model_validate({"requests": values})
-    assert len(cls(items=[values[0]] * 100).to_wire()["items"]) == 100
+    assert len(cls(items=[values[0]] * 500).to_wire()["items"]) == 500
     request = cls.model_validate({"items": values})
     request.items[0].market.dividends.append({"ex_time_years": float("nan"), "cash_amount": 1.0})
     with pytest.raises(ValidationError):

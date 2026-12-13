@@ -1,7 +1,7 @@
 # Batch operations
 
 See [model capabilities](MODELS.md) for supported operations,
-100-item batch limits and unavailable-Greek semantics.
+500-item batch ceiling and unavailable-Greek semantics.
 
 Submit one explicit ordered batch with either `MorphIQ` or `AsyncMorphIQ`:
 
@@ -18,9 +18,10 @@ request models, and is sent to `POST /v1/options:batch-{method}`. One call sends
 one HTTP request. These methods do not split batches, create concurrent work,
 retry rejected requests, or replay failed items. For caller-sized chunks,
 optional async concurrency and per-request costs, use an explicit
-[batch workflow](WORKFLOWS.md). The reviewed wire schema allows 1–100 items; the
-service applies the account's actual limit, which may be lower. The SDK does not
-hardcode plan limits.
+[batch workflow](WORKFLOWS.md). The wire ceiling is 1–500 items; the
+service applies the plan's and account's actual limit, which may be lower (Free 10,
+Standard 100, Pro 500). The SDK enforces only the ceiling and does not hardcode plan
+limits: choose `chunk_size` from the limit your plan allows.
 
 Set `MORPHIQ_API_KEY`, then run a self-contained example:
 
