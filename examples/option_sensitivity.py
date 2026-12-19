@@ -26,6 +26,7 @@ from morphiq_sdk import (
     OptionsBatchPriceResponse,
     OptionsPriceRequest,
     OptionsStandardGreeksRequest,
+    RateLimitError,
     ResponseError,
     ResponseMetadata,
 )
@@ -98,6 +99,11 @@ def read_sweep(response: OptionsBatchPriceResponse) -> list[float | None]:
     return prices
 
 
+def percent(value: float) -> str:
+    """0.20 -> 20%, 0.225 -> 22.5%: keep fractional percentages without padding."""
+    return f"{value * 100:.2f}".rstrip("0").rstrip(".") + "%"
+
+
 def plot_destination_problem(destination: Path) -> str | None:
     """Describe why a chart could not be written, checked before any request."""
     from matplotlib.backend_bases import FigureCanvasBase
@@ -126,7 +132,7 @@ def plot_results(prices: list[float | None], volatility: float, destination: Pat
     axis.set(
         xlabel="Underlying spot (USD)",
         ylabel="Option value (USD per share)",
-        title=f"Synthetic European call · annual volatility {volatility:.0%}",
+        title=f"Synthetic European call · annual volatility {percent(volatility)}",
     )
     axis.legend()
     figure.text(
@@ -202,7 +208,12 @@ def main() -> None:
             for name, unit in GREEK_UNITS.items():
                 value = getattr(baseline.result.greeks, name)
                 reason = baseline.result.greeks.unavailable.get(name)
-                print(f"{name} ({unit}): {value if value is not None else reason}")
+                if value is not None:
+                    print(f"{name} ({unit}): {value}")
+                elif reason is not None:
+                    print(f"{name} ({unit}): unavailable {reason.code}: {reason.detail}")
+                else:
+                    print(f"{name} ({unit}): not reported")
 
             sweep = client.options.batch_price(sweep_request, max_cu=sweep_cu)
             print_receipt("Sweep (count once for the whole batch)", sweep.metadata)
@@ -227,6 +238,8 @@ def main() -> None:
     except APIError as error:
         print("API refusal:", error.status_code, error.code, error.detail, "field:", error.field)
         print("Request ID:", error.request_id)
+        if isinstance(error, RateLimitError) and error.retry_after is not None:
+            print("Retry-After:", error.retry_after)
         charge = error.metadata.charged_cu if error.metadata else None
         print("Committed CU:", charge if charge is not None else "not reported")
         print("Earlier printed receipts remain valid. No retry was attempted.")

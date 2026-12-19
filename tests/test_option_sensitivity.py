@@ -179,7 +179,9 @@ def test_absent_charge_and_unavailable_greek_are_not_zero(monkeypatch, capsys):
     run_cli(monkeypatch, ["--execute", "--max-total-cu", "11"], handle)
     output = capsys.readouterr().out
     assert "Committed CU: not reported" in output
-    assert "greek_unavailable" in output
+    assert "vega (per unit volatility (1.0 = 100 percentage points)): unavailable" in output
+    assert "greek_unavailable: Synthetic failure" in output
+    assert "Problem(" not in output
 
 
 def test_partial_sweep_preserves_gaps_and_has_nonzero_exit(monkeypatch, tmp_path, capsys):
@@ -308,3 +310,27 @@ def test_chart_write_failure_after_charges_keeps_receipts_without_retry(
     assert "Chart not saved: Synthetic write refusal" in output
     assert "receipts remain valid" in output
     assert CASES[3]["response"]["metadata"]["request_id"] in output
+
+
+@pytest.mark.parametrize(
+    "value,label", [(0.20, "20%"), (0.225, "22.5%"), (0.30, "30%"), (0.07, "7%")]
+)
+def test_chart_title_keeps_fractional_volatility(value, label):
+    assert example.percent(value) == label
+
+
+@pytest.mark.parametrize("retry_after", ["30", None])
+def test_rate_limit_prints_retry_guidance_without_retry(retry_after, monkeypatch, capsys):
+    calls = []
+
+    def handle(wire):
+        calls.append(wire)
+        headers = {} if retry_after is None else {"Retry-After": retry_after}
+        return httpx.Response(429, json=problem("rate_limited", status=429), headers=headers)
+
+    with pytest.raises(SystemExit):
+        run_cli(monkeypatch, [], handle)
+    assert len(calls) == 1
+    output = capsys.readouterr().out
+    assert "API refusal: 429" in output and "No retry" in output
+    assert ("Retry-After: 30" in output) == (retry_after is not None)
