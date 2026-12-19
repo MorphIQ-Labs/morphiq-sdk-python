@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import os
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -97,6 +98,24 @@ def read_sweep(response: OptionsBatchPriceResponse) -> list[float | None]:
     return prices
 
 
+def plot_destination_problem(destination: Path) -> str | None:
+    """Describe why a chart could not be written, checked before any request."""
+    from matplotlib.backend_bases import FigureCanvasBase
+
+    formats = FigureCanvasBase.get_supported_filetypes()
+    if destination.suffix.lower().lstrip(".") not in formats:
+        return f"--plot needs a file name ending in one of: {', '.join(sorted(formats))}"
+    if destination.is_dir():
+        return f"--plot {destination} is a directory; name a file such as sensitivity.png"
+    folder = destination.parent
+    if not folder.is_dir():
+        return f"--plot folder {folder} does not exist; create it or choose another path"
+    target = destination if destination.exists() else folder
+    if not os.access(target, os.W_OK):
+        return f"--plot {destination} is not writable; choose another path"
+    return None
+
+
 def plot_results(prices: list[float | None], volatility: float, destination: Path) -> None:
     """Draw returned prices only; refused points remain gaps in the line."""
     import matplotlib.pyplot as plt
@@ -143,6 +162,8 @@ def main() -> None:
             importlib.import_module("matplotlib.pyplot")
         except ImportError:
             parser.error("Install morphiq-sdk[plots] before requesting a chart")
+        if problem := plot_destination_problem(args.plot):
+            parser.error(f"{problem}; no requests were sent")
     try:
         baseline_request, sweep_request = build_requests(args.volatility)
     except ValidationError as error:
@@ -152,8 +173,15 @@ def main() -> None:
     print(f"Annual volatility: {args.volatility:.2%}. Prices are USD/share; no multiplier.")
     print("Two quotes; --execute adds one standard-Greeks call and one nine-item price batch.")
     try:
-        with MorphIQ() as client:
-            baseline_quote = client.rate_card.quote(baseline_request)
+        client = MorphIQ()
+    except ValueError as error:  # Key or MORPHIQ_API_BASE_URL rejected by the SDK.
+        parser.error(f"{error} No requests were sent.")
+    try:
+        with client:
+            try:
+                baseline_quote = client.rate_card.quote(baseline_request)
+            except ValueError as error:  # The SDK checks the key before sending.
+                parser.error(f"{error} No requests were sent.")
             print_receipt("Baseline quote", baseline_quote.metadata)
             sweep_quote = client.rate_card.quote(sweep_request)
             print_receipt("Sweep quote", sweep_quote.metadata)
@@ -185,7 +213,14 @@ def main() -> None:
             else:
                 print("Base spot was refused in the batch; no comparison available.")
             if args.plot:
-                plot_results(prices, args.volatility, args.plot)
+                try:
+                    plot_results(prices, args.volatility, args.plot)
+                except OSError as error:
+                    print("Chart not saved:", error)
+                    print("The calculations above completed; their receipts remain valid.")
+                    raise SystemExit(
+                        "Rerunning repeats both requests and charges. No retry."
+                    ) from None
                 print("Chart:", args.plot)
             if any(price is None for price in prices):
                 raise SystemExit("Partial sweep: inspect refused rows; no retry was attempted.")

@@ -239,3 +239,72 @@ def test_missing_plot_extra_stops_before_requests(monkeypatch):
     with pytest.raises(SystemExit) as failure:
         run_cli(monkeypatch, ["--execute", "--max-total-cu", "11", "--plot", "x.png"], unexpected)
     assert failure.value.code == 2
+
+
+@pytest.mark.parametrize(
+    "key,base_url,message",
+    [
+        (None, "http://127.0.0.1:9", "MORPHIQ_API_KEY"),
+        ("secret ", "http://127.0.0.1:9", "without whitespace"),
+        ("secret", "api.morphiqlabs.com", "base_url"),
+    ],
+)
+def test_configuration_errors_are_guided_and_send_nothing(
+    key, base_url, message, monkeypatch, capsys
+):
+    # The real client: an unroutable base URL turns any send into a transport failure.
+    if key is None:
+        monkeypatch.delenv("MORPHIQ_API_KEY", raising=False)
+    else:
+        monkeypatch.setenv("MORPHIQ_API_KEY", key)
+    monkeypatch.setenv("MORPHIQ_API_BASE_URL", base_url)
+    monkeypatch.setattr(sys, "argv", ["option_sensitivity.py"])
+    with pytest.raises(SystemExit) as failure:
+        example.main()
+    assert failure.value.code == 2
+    error = capsys.readouterr().err
+    assert message in error and "No requests were sent" in error
+    assert "Traceback" not in error
+
+
+@pytest.mark.parametrize("destination", ["missing/chart.png", "chart.unknown", "."])
+def test_unusable_chart_destination_stops_before_requests(
+    destination, monkeypatch, tmp_path, capsys
+):
+    def unexpected(_):
+        pytest.fail("An unusable chart destination must be detected before requests")
+
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as failure:
+        run_cli(
+            monkeypatch, ["--execute", "--max-total-cu", "11", "--plot", destination], unexpected
+        )
+    assert failure.value.code == 2
+    assert "no requests were sent" in capsys.readouterr().err
+
+
+def test_chart_write_failure_after_charges_keeps_receipts_without_retry(
+    monkeypatch, tmp_path, capsys
+):
+    calls = []
+
+    def handle(wire):
+        case = CASES[len(calls)]
+        calls.append(wire)
+        return httpx.Response(200, json=case["response"])
+
+    def refuse(*_):
+        raise PermissionError("Synthetic write refusal")
+
+    monkeypatch.setattr(example, "plot_results", refuse)
+    with pytest.raises(SystemExit, match="No retry"):
+        run_cli(
+            monkeypatch,
+            ["--execute", "--max-total-cu", "11", "--plot", str(tmp_path / "chart.png")],
+            handle,
+        )
+    assert len(calls) == 4
+    output = capsys.readouterr().out
+    assert "Chart not saved: Synthetic write refusal" in output
+    assert "receipts remain valid" in output
+    assert CASES[3]["response"]["metadata"]["request_id"] in output
