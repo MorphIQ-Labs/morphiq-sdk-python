@@ -21,7 +21,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install "morphiq-sdk[plots]==0.3.3"
 export MORPHIQ_API_KEY="YOUR_API_KEY_SECRET"
-curl -fL https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/257328a4bb530120b38b4acdfcef0ea3215802c0/examples/option_sensitivity.py -o option_sensitivity.py
+curl -fL https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/492c432a778c1d402119cbb7c654f3a480b6f54b/examples/option_sensitivity.py -o option_sensitivity.py
 ```
 
 On Windows PowerShell:
@@ -30,7 +30,7 @@ On Windows PowerShell:
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install "morphiq-sdk[plots]==0.3.3"
 $env:MORPHIQ_API_KEY = "YOUR_API_KEY_SECRET"
-Invoke-WebRequest https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/257328a4bb530120b38b4acdfcef0ea3215802c0/examples/option_sensitivity.py -OutFile option_sensitivity.py
+Invoke-WebRequest https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/492c432a778c1d402119cbb7c654f3a480b6f54b/examples/option_sensitivity.py -OutFile option_sensitivity.py
 ```
 
 `python3 --version` must report 3.11 or newer before you create the environment.
