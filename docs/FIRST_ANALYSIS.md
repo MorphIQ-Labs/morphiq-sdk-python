@@ -16,11 +16,12 @@ Do not put the secret in the script or share it with support.
 Create a directory for this analysis. In that directory, on macOS/Linux:
 
 ```sh
+python3 --version
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install "morphiq-sdk[plots]==0.3.3"
 export MORPHIQ_API_KEY="YOUR_API_KEY_SECRET"
-curl -fL https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/95b9f0741ebfab4fdf00528726e139edbf5ba0fe/examples/option_sensitivity.py -o option_sensitivity.py
+curl -fL https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/eff041f322d819542ca70eafacc0eb07500477b2/examples/option_sensitivity.py -o option_sensitivity.py
 ```
 
 On Windows PowerShell:
@@ -29,8 +30,14 @@ On Windows PowerShell:
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install "morphiq-sdk[plots]==0.3.3"
 $env:MORPHIQ_API_KEY = "YOUR_API_KEY_SECRET"
-Invoke-WebRequest https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/95b9f0741ebfab4fdf00528726e139edbf5ba0fe/examples/option_sensitivity.py -OutFile option_sensitivity.py
+Invoke-WebRequest https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/eff041f322d819542ca70eafacc0eb07500477b2/examples/option_sensitivity.py -OutFile option_sensitivity.py
 ```
+
+`python3 --version` must report 3.11 or newer before you create the environment.
+The macOS system `python3` (from the Xcode Command Line Tools) is 3.9 and cannot
+install the SDK. Install a current Python from [python.org](https://www.python.org/downloads/)
+or your package manager, then use that interpreter by name, for example
+`python3.13 -m venv .venv`. On Windows, `py -3 --version` shows the version `py -3` selects.
 
 In the commands below, Windows users can replace `python` with
 `.\.venv\Scripts\python.exe`; activation is not required. To skip charts, install
@@ -158,13 +165,16 @@ and a spot sweep. Its setup and request counts are documented separately in the
 
 | Symptom | Next step |
 | --- | --- |
-| Missing key | Set `MORPHIQ_API_KEY` in the same terminal that runs Python. |
+| `No matching distribution found for morphiq-sdk` | Python is older than 3.11. Delete `.venv` and recreate it with Python 3.11 or newer. |
+| Missing key | Set `MORPHIQ_API_KEY` in the same terminal that runs Python. The script stops before sending any request. |
+| Key contains whitespace | Copy the secret again without spaces or a trailing newline. |
 | HTTP 401 | Check that you copied the secret, the key is active and activation has completed. |
 | HTTP 402 or 403 | Check the account allowance, plan and operation entitlement in the portal. |
 | HTTP 429 | Read the response and retry guidance; rerun only when you choose to. |
 | Invalid volatility | Use a finite nonnegative decimal, such as `0.20`; domain refusals include the service's code/detail. |
 | Unsupported model/operation | Check the model capability guide and the reported field; this recipe selects BSM explicitly. |
 | Budget refused | Review the fresh quote. Increase the budget only if you accept it. |
+| Chart path refused | Name a file in an existing, writable folder with an image extension such as `.png`. This is checked before any request. |
 | Missing plotting dependency | Install `"morphiq-sdk[plots]==0.3.3"` in the same environment, or omit `--plot`. |
 | Timeout or invalid response | Keep earlier receipts and the request ID. Execution/charges may be unknown; do not assume a free retry. |
 | One refused point | Read that row's error; the remaining values stay visible and the chart has a gap. |
