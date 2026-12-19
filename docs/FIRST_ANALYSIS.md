@@ -21,7 +21,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install "morphiq-sdk[plots]==0.3.3"
 export MORPHIQ_API_KEY="YOUR_API_KEY_SECRET"
-curl -fL https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/eff041f322d819542ca70eafacc0eb07500477b2/examples/option_sensitivity.py -o option_sensitivity.py
+curl -fL https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/257328a4bb530120b38b4acdfcef0ea3215802c0/examples/option_sensitivity.py -o option_sensitivity.py
 ```
 
 On Windows PowerShell:
@@ -30,7 +30,7 @@ On Windows PowerShell:
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install "morphiq-sdk[plots]==0.3.3"
 $env:MORPHIQ_API_KEY = "YOUR_API_KEY_SECRET"
-Invoke-WebRequest https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/eff041f322d819542ca70eafacc0eb07500477b2/examples/option_sensitivity.py -OutFile option_sensitivity.py
+Invoke-WebRequest https://raw.githubusercontent.com/MorphIQ-Labs/morphiq-sdk-python/257328a4bb530120b38b4acdfcef0ea3215802c0/examples/option_sensitivity.py -OutFile option_sensitivity.py
 ```
 
 `python3 --version` must report 3.11 or newer before you create the environment.
@@ -170,7 +170,7 @@ and a spot sweep. Its setup and request counts are documented separately in the
 | Key contains whitespace | Copy the secret again without spaces or a trailing newline. |
 | HTTP 401 | Check that you copied the secret, the key is active and activation has completed. |
 | HTTP 402 or 403 | Check the account allowance, plan and operation entitlement in the portal. |
-| HTTP 429 | Read the response and retry guidance; rerun only when you choose to. |
+| HTTP 429 | The script prints the service's `Retry-After` when one is sent. Wait at least that long and rerun only when you choose to; it never retries. |
 | Invalid volatility | Use a finite nonnegative decimal, such as `0.20`; domain refusals include the service's code/detail. |
 | Unsupported model/operation | Check the model capability guide and the reported field; this recipe selects BSM explicitly. |
 | Budget refused | Review the fresh quote. Increase the budget only if you accept it. |
