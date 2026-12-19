@@ -1,0 +1,616 @@
+{
+  "recorded_at": "2026-12-19",
+  "sdk_version": "0.3.3",
+  "note": "Synthetic USD inputs evaluated by the public API using the published SDK wheel. Account policy/budget fields omitted; numerical results, request identity, contract, engine and billing evidence retained. This is replay evidence, not an independent accuracy or latency benchmark. CU describes this account and run only. The two zero-CU quote cases were captured separately after the executions; quote resolved_models is retained.",
+  "cases": [
+    {
+      "path": "/v1/rate-card:quote",
+      "request": {
+        "operation": "options.standard_greeks",
+        "request": {
+          "option": {
+            "type": "call",
+            "exercise_style": "european",
+            "strike": 100.0,
+            "time_to_expiry_years": 1.0
+          },
+          "market": {
+            "spot": 100.0,
+            "risk_free_rate": 0.05,
+            "dividend_yield": 0.0
+          },
+          "volatility": 0.2,
+          "model": {
+            "id": "black_scholes_merton"
+          }
+        }
+      },
+      "response": {
+        "quote": {
+          "total_cu": 2,
+          "fixed_cu": 0,
+          "variable_cu": 2,
+          "minimum_charge_cu": 0,
+          "lines": [
+            {
+              "rate_class": "standard_greeks",
+              "model": "black_scholes_merton/1",
+              "billing_unit": "contract",
+              "quantity": 1,
+              "cu_per_unit": 2,
+              "variable_cu": 2
+            }
+          ]
+        },
+        "resolved_models": [
+          {
+            "model": "black_scholes_merton/1",
+            "quantity": 1
+          }
+        ],
+        "metadata": {
+          "request_id": "fr-18f285d8195c24ee-00000000000125ae",
+          "service_version": "0.10.9",
+          "contract": {
+            "version": "0.1.0",
+            "sha256": "c716f2c910fc60ebc9c507af8f52afdfda5ae5f460d1d0b0de82321ff243820e"
+          },
+          "billing": {
+            "charged_cu": 0,
+            "rate_card": {
+              "id": "fcu-qdfp-v1",
+              "version": "2026-11-20-scenario-solves"
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "/v1/rate-card:quote",
+      "request": {
+        "operation": "options.batch_price",
+        "request": {
+          "items": [
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 80.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            },
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 85.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            },
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 90.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            },
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 95.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            },
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 100.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            },
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 105.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            },
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 110.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            },
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 115.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            },
+            {
+              "option": {
+                "type": "call",
+                "exercise_style": "european",
+                "strike": 100.0,
+                "time_to_expiry_years": 1.0
+              },
+              "market": {
+                "spot": 120.0,
+                "risk_free_rate": 0.05,
+                "dividend_yield": 0.0
+              },
+              "volatility": 0.2,
+              "model": {
+                "id": "black_scholes_merton"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "quote": {
+          "total_cu": 9,
+          "fixed_cu": 0,
+          "variable_cu": 9,
+          "minimum_charge_cu": 0,
+          "lines": [
+            {
+              "rate_class": "price",
+              "model": "black_scholes_merton/1",
+              "billing_unit": "contract",
+              "quantity": 9,
+              "cu_per_unit": 1,
+              "variable_cu": 9
+            }
+          ]
+        },
+        "resolved_models": [
+          {
+            "model": "black_scholes_merton/1",
+            "quantity": 9
+          }
+        ],
+        "metadata": {
+          "request_id": "fr-18f285d8195c24ee-00000000000125af",
+          "service_version": "0.10.9",
+          "contract": {
+            "version": "0.1.0",
+            "sha256": "c716f2c910fc60ebc9c507af8f52afdfda5ae5f460d1d0b0de82321ff243820e"
+          },
+          "billing": {
+            "charged_cu": 0,
+            "rate_card": {
+              "id": "fcu-qdfp-v1",
+              "version": "2026-11-20-scenario-solves"
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "/v1/options:standard-greeks",
+      "request": {
+        "option": {
+          "type": "call",
+          "exercise_style": "european",
+          "strike": 100.0,
+          "time_to_expiry_years": 1.0
+        },
+        "market": {
+          "spot": 100.0,
+          "risk_free_rate": 0.05,
+          "dividend_yield": 0.0
+        },
+        "volatility": 0.2,
+        "model": {
+          "id": "black_scholes_merton"
+        }
+      },
+      "response": {
+        "result": {
+          "price": 10.450583572185577,
+          "greeks": {
+            "delta": 0.6368306511756192,
+            "gamma": 0.01876201734584689,
+            "theta": -6.414027546438195,
+            "vega": 37.52403469169378,
+            "rho": 53.232481545376345
+          },
+          "model": {
+            "id": "black_scholes_merton",
+            "version": "black_scholes_merton/1"
+          }
+        },
+        "metadata": {
+          "request_id": "fr-18f285d8a365259b-0000000000012472",
+          "service_version": "0.10.9",
+          "contract": {
+            "version": "0.1.0",
+            "sha256": "c716f2c910fc60ebc9c507af8f52afdfda5ae5f460d1d0b0de82321ff243820e"
+          },
+          "engines": [
+            {
+              "name": "morphiq-risk",
+              "version": "0.46.1",
+              "revision": "71036af0fc9e9ef134f49880d83f70d95b0a630a"
+            }
+          ],
+          "billing": {
+            "quoted_cu": 2,
+            "charged_cu": 2,
+            "rate_card": {
+              "id": "fcu-qdfp-v1",
+              "version": "2026-11-20-scenario-solves"
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "/v1/options:batch-price",
+      "request": {
+        "items": [
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 80.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          },
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 85.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          },
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 90.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          },
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 95.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          },
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 100.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          },
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 105.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          },
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 110.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          },
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 115.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          },
+          {
+            "option": {
+              "type": "call",
+              "exercise_style": "european",
+              "strike": 100.0,
+              "time_to_expiry_years": 1.0
+            },
+            "market": {
+              "spot": 120.0,
+              "risk_free_rate": 0.05,
+              "dividend_yield": 0.0
+            },
+            "volatility": 0.2,
+            "model": {
+              "id": "black_scholes_merton"
+            }
+          }
+        ]
+      },
+      "response": {
+        "results": [
+          {
+            "index": 0,
+            "status": "success",
+            "result": {
+              "price": 1.8594195728121876,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          },
+          {
+            "index": 1,
+            "status": "success",
+            "result": {
+              "price": 3.213598553147886,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          },
+          {
+            "index": 2,
+            "status": "success",
+            "result": {
+              "price": 5.091222078817559,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          },
+          {
+            "index": 3,
+            "status": "success",
+            "result": {
+              "price": 7.510872178352705,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          },
+          {
+            "index": 4,
+            "status": "success",
+            "result": {
+              "price": 10.450583572185577,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          },
+          {
+            "index": 5,
+            "status": "success",
+            "result": {
+              "price": 13.857906267073119,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          },
+          {
+            "index": 6,
+            "status": "success",
+            "result": {
+              "price": 17.662953740590442,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          },
+          {
+            "index": 7,
+            "status": "success",
+            "result": {
+              "price": 21.790512528031133,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          },
+          {
+            "index": 8,
+            "status": "success",
+            "result": {
+              "price": 26.169043946847303,
+              "model": {
+                "id": "black_scholes_merton",
+                "version": "black_scholes_merton/1"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "request_id": "fr-18f285d8a365259b-0000000000012473",
+          "service_version": "0.10.9",
+          "contract": {
+            "version": "0.1.0",
+            "sha256": "c716f2c910fc60ebc9c507af8f52afdfda5ae5f460d1d0b0de82321ff243820e"
+          },
+          "engines": [
+            {
+              "name": "morphiq-risk",
+              "version": "0.46.1",
+              "revision": "71036af0fc9e9ef134f49880d83f70d95b0a630a"
+            }
+          ],
+          "billing": {
+            "quoted_cu": 9,
+            "charged_cu": 9,
+            "rate_card": {
+              "id": "fcu-qdfp-v1",
+              "version": "2026-11-20-scenario-solves"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

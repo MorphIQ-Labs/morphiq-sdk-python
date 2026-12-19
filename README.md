@@ -110,6 +110,12 @@ ID for support.
 See [the quickstart guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/QUICKSTART.md)
 for input units, async usage, configuration and errors.
 
+To turn your first request into an analysis, follow
+[Your first option analysis](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/FIRST_ANALYSIS.md):
+install the published SDK, value a synthetic call, read its Greeks, draw a
+nine-point spot-sensitivity chart and change volatility. The standalone script
+quotes both calculations before execution and accepts an explicit total CU budget.
+
 ## Scenarios and books
 
 The SDK supports `client.options.revalue` and `client.options.solve_scenario`,

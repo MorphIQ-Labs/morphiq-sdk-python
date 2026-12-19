@@ -1,5 +1,10 @@
 # Executable cookbook
 
+Start with [Your first option analysis](../docs/FIRST_ANALYSIS.md) for a complete
+valuation-to-chart workflow using the published SDK. Download one standalone
+script, review its two quotes, then explicitly run the baseline and nine-point
+spot sweep. Plotting is optional; no editable install or market-data feed is needed.
+
 Get your API key from the
 [MorphIQ Labs developer portal](https://developers.morphiqlabs.com). After
 [installing the SDK](../docs/QUICKSTART.md), clone the repository to get these
