@@ -1,0 +1,234 @@
+syntax = "proto3";
+
+package morphiq.api.v1;
+
+import "morphiq/api/v1/options.proto";
+
+// The Protobuf and gRPC form of the HTTP `books` operations (ADR 0011
+// `books.revalue`, `books.explain`, `books.solve_scenario`). Messages mirror
+// the JSON shapes member for member; the same validation, admission, limits
+// and charges apply.
+service BooksService {
+  rpc Revalue(BooksServiceRevalueRequest) returns (BooksServiceRevalueResponse);
+  rpc Explain(BooksServiceExplainRequest) returns (BooksServiceExplainResponse);
+  rpc SolveScenario(BooksServiceSolveScenarioRequest) returns (BooksServiceSolveScenarioResponse);
+}
+
+// One or more books revalued under one ordered scenario.
+message BooksServiceRevalueRequest {
+  // ISO 4217 code every amount is in; no conversion is applied.
+  optional string currency = 1;
+  // One market per underlying the positions name.
+  map<string, Market> markets = 2;
+  repeated Book books = 3;
+  BookScenarioDefinition scenario = 4;
+}
+
+message BooksServiceRevalueResponse {
+  ResponseMetadata metadata = 1;
+  BooksRevalueResult result = 2;
+}
+
+// The `books.revalue` request; the result adds P&L attribution.
+message BooksServiceExplainRequest {
+  optional string currency = 1;
+  map<string, Market> markets = 2;
+  repeated Book books = 3;
+  BookScenarioDefinition scenario = 4;
+}
+
+message BooksServiceExplainResponse {
+  ResponseMetadata metadata = 1;
+  BooksRevalueResult result = 2;
+}
+
+// The spot levels at which one book's, or one strategy's, P&L reaches a target.
+message BooksServiceSolveScenarioRequest {
+  optional string currency = 1;
+  map<string, Market> markets = 2;
+  Book book = 3;
+  // Ordered non-spot shocks applied at every trial spot.
+  BookScenarioDefinition scenario = 4;
+  optional double signed_reference_net_value = 5;
+  optional double target_pnl = 6;
+  optional double lower = 7;
+  optional double upper = 8;
+  optional double coordinate_tolerance = 9;
+  optional double pnl_tolerance = 10;
+  // Solve only this strategy's positions.
+  optional string strategy_id = 11;
+}
+
+message BooksServiceSolveScenarioResponse {
+  ResponseMetadata metadata = 1;
+  BooksSolveScenarioResult result = 2;
+}
+
+// A book of signed option positions and its optional strategies.
+message Book {
+  optional string id = 1;
+  repeated BookPosition positions = 2;
+  repeated BookStrategy strategies = 3;
+}
+
+// One held option. Its market is the request's `markets[underlying]`.
+message BookPosition {
+  optional string id = 1;
+  optional string underlying = 2;
+  optional double quantity = 3;
+  optional double multiplier = 4;
+  Option option = 5;
+  optional double volatility = 6;
+  ModelSelection model = 7;
+}
+
+message BookStrategy {
+  optional string id = 1;
+  repeated string position_ids = 2;
+}
+
+message BookScenarioDefinition {
+  optional string name = 1;
+  repeated BookShock shocks = 2;
+}
+
+// One shock. The set branch is the JSON `kind`.
+message BookShock {
+  oneof kind {
+    BookShockSpotRelative spot_relative = 1;
+    BookShockParallelVol parallel_vol = 2;
+    BookShockSkew skew = 3;
+    BookShockRate rate = 4;
+    BookShockRollDown roll_down = 5;
+    BookShockVolTerm vol_term = 6;
+  }
+}
+
+message BookShockSpotRelative {
+  optional double relative = 1;
+}
+
+message BookShockParallelVol {
+  optional double shift = 1;
+}
+
+message BookShockSkew {
+  optional double slope = 1;
+}
+
+message BookShockRate {
+  optional double shift = 1;
+}
+
+message BookShockRollDown {
+  optional double years = 1;
+}
+
+message BookShockVolTerm {
+  optional double front_tenor = 1;
+  optional double front_shift = 2;
+  optional double back_tenor = 3;
+  optional double back_shift = 4;
+}
+
+message BooksRevalueResult {
+  string currency = 1;
+  PnlBasis pnl_basis = 2;
+  BookScenarioDefinition scenario = 3;
+  repeated BookScenarioBook books = 4;
+  double base_net_value = 5;
+  double shocked_net_value = 6;
+  double pnl = 7;
+  uint64 price_evaluations = 8;
+  // `books.explain` only.
+  ScenarioPnlAttribution attribution = 9;
+}
+
+message BookScenarioBook {
+  string id = 1;
+  repeated BookPositionScenario positions = 2;
+  repeated BookStrategyScenario strategies = 3;
+  double base_net_value = 4;
+  double shocked_net_value = 5;
+  double pnl = 6;
+  // `books.explain` only.
+  ScenarioPnlAttribution attribution = 7;
+}
+
+message BookPositionScenario {
+  string id = 1;
+  string underlying = 2;
+  double quantity = 3;
+  double multiplier = 4;
+  ModelIdentity model = 5;
+  // The submitted contract, for replay.
+  PriceRequest contract = 6;
+  double base_unit_price = 7;
+  double shocked_unit_price = 8;
+  double base_net_value = 9;
+  double shocked_net_value = 10;
+  double pnl = 11;
+}
+
+message BookStrategyScenario {
+  string id = 1;
+  repeated string position_ids = 2;
+  double base_net_value = 3;
+  double shocked_net_value = 4;
+  double pnl = 5;
+}
+
+message ScenarioPnlAttribution {
+  repeated ExpiryPnlBucket expiry_buckets = 1;
+  repeated StrikePnlBucket strike_buckets = 2;
+}
+
+message ExpiryPnlBucket {
+  double time_to_expiry_years = 1;
+  double base_net_value = 2;
+  double shocked_net_value = 3;
+  double pnl = 4;
+}
+
+message StrikePnlBucket {
+  double strike = 1;
+  double base_net_value = 2;
+  double shocked_net_value = 3;
+  double pnl = 4;
+}
+
+message BooksSolveScenarioResult {
+  string currency = 1;
+  string underlying = 2;
+  BookScenarioDefinition scenario = 3;
+  string book_id = 4;
+  optional string strategy_id = 5;
+  repeated BookSolvePosition positions = 6;
+  ScenarioSolveCoordinate coordinate = 7;
+  ScenarioSolveCoordinateUnit coordinate_unit = 8;
+  string target_unit = 9;
+  PnlBasis pnl_basis = 10;
+  double signed_reference_net_value = 11;
+  double target_pnl = 12;
+  double lower = 13;
+  double upper = 14;
+  double coordinate_tolerance = 15;
+  double pnl_tolerance = 16;
+  ScenarioSolveProfile profile = 17;
+  ScenarioSolveOutcome outcome = 18;
+  repeated ScenarioSolveBoundary boundaries = 19;
+  repeated ScenarioSolveRegion regions = 20;
+  ScenarioSolveCoverage coverage = 21;
+  uint64 evaluations = 22;
+  uint64 price_evaluations = 23;
+}
+
+message BookSolvePosition {
+  string id = 1;
+  string underlying = 2;
+  double quantity = 3;
+  double multiplier = 4;
+  ModelIdentity model = 5;
+  PriceRequest contract = 6;
+  double base_net_value = 7;
+}

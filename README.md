@@ -133,6 +133,20 @@ signed positions, strategy membership and expiry/strike P&L attribution.
 See the [scenario and book guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/SCENARIOS.md)
 and the standalone notebooks in `notebooks/scenarios/` and `notebooks/books/`.
 
+## Unary gRPC transport
+
+Install the optional `grpc` extra to call all 19 API v1 operations over unary
+gRPC with the same typed models, `max_cu` ceilings and error classes:
+
+```sh
+python -m pip install 'morphiq-sdk[grpc]'
+python examples/grpc_quickstart.py
+python examples/grpc_async.py --execute
+```
+
+Pass `protocol="grpc"` to `MorphIQ(...)` or `AsyncMorphIQ(...)`. See the
+[gRPC guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/GRPC.md).
+
 ## Repository examples and notebooks
 
 The executable examples and Docker notebooks live in the repository. Clone it

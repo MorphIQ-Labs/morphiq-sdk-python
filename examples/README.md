@@ -172,3 +172,20 @@ python examples/book_solve.py
 [The guide](../docs/SCENARIOS.md) explains targets, units, coverage, signed values
 and quotation. The [local solver app](solver_app/README.md) separates Quote and
 Solve into explicit actions with a single-use quote and retained receipts.
+
+## Optional unary gRPC transport
+
+Install the optional `grpc` extra to run the sync and async gRPC examples:
+
+```sh
+python -m pip install -e '.[grpc]'
+export MORPHIQ_API_KEY="YOUR_API_KEY"
+python examples/grpc_quickstart.py
+python examples/grpc_async.py
+python examples/grpc_async.py --execute
+```
+
+`grpc_quickstart.py` calls `models.list()`, `options.price()` and
+`books.revalue()` over `MorphIQ(protocol="grpc")`. `grpc_async.py` quotes a
+two-contract batch with `AsyncMorphIQ(protocol="grpc")` and executes it with
+`--execute` under the quoted `max_cu` ceiling. See [the gRPC guide](../docs/GRPC.md).

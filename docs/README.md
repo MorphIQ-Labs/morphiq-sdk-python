@@ -28,6 +28,7 @@ response types, configuration and errors. Methods are grouped by collection:
 | Analyze batches as pandas tables | [Optional DataFrame adapter](PANDAS.md) | [Tabular pricing](../examples/tabular_price.py) |
 | Identify the latest market regime | [Regime inputs and interpretation](REGIME.md) | [Sync](../examples/identify_regime.py), [async](../examples/identify_regime_async.py) |
 | Supply data through an optional provider | [Provider interface and Yahoo adapter](PRICE_PROVIDERS.md) | [Provider to regime](../examples/provider_regime.py) |
+| Call any operation over unary gRPC | [Unary gRPC transport](GRPC.md) | [Sync quickstart](../examples/grpc_quickstart.py), [async quote & batch](../examples/grpc_async.py) |
 | Use the interactive analysis workspaces | [Notebook controls, Docker and persistence](NOTEBOOKS.md) | [Workspace index](../notebooks/README.md) |
 
 All numerical methods have sync and async equivalents. Option examples use
