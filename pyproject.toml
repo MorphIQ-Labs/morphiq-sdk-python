@@ -39,6 +39,10 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://developers.morphiqlabs.com"
+"API Reference" = "https://developers.morphiqlabs.com/docs"
+"Python Guide" = "https://developers.morphiqlabs.com/docs/python"
+Pricing = "https://developers.morphiqlabs.com/pricing"
+Research = "https://research.morphiqlabs.com"
 Documentation = "https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/README.md"
 Issues = "https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues"
 Repository = "https://github.com/MorphIQ-Labs/morphiq-sdk-python"
