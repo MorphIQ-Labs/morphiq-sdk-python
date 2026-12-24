@@ -9,8 +9,14 @@ asynchronous calls. Pricing, Greeks, implied volatility and implied Greeks
 support ordered batches. Runnable examples and interactive notebooks cover option
 valuation, sensitivity analysis, scenarios, books and market-regime identification.
 
-See the [documentation index](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/README.md) for all feature guides and the
-[Python API reference](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/API.md) for methods, models and errors.
+See the [MorphIQ Labs Python SDK guide](https://developers.morphiqlabs.com/docs/python)
+and [API reference](https://developers.morphiqlabs.com/docs) for hosted service docs
+([Greeks](https://developers.morphiqlabs.com/docs/greeks),
+[pricing models](https://developers.morphiqlabs.com/docs/pricing-models),
+[market regimes](https://developers.morphiqlabs.com/docs/regime), and the worked walkthrough
+[What changes an option's price?](https://research.morphiqlabs.com/posts/what-changes-an-options-price)),
+or browse the repository [documentation index](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/README.md)
+and [Python API reference](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/API.md).
 
 This client targets the MorphIQ API **0.10** surface (**API v1 · Beta**,
 contract label `0.1.0`): `collection:verb` routes, `option` / `market` / `model`
