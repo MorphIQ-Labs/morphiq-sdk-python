@@ -67,7 +67,15 @@ def main() -> None:
                 "import morphiq_sdk, morphiq_sdk_yahoo, sys; "
                 "from importlib.util import find_spec; "
                 "assert find_spec('yfinance') is None and find_spec('pandas') is None; "
+                "assert find_spec('grpc') is None; "
                 "assert 'yfinance' not in sys.modules and 'pandas' not in sys.modules; "
+                "assert 'grpc' not in sys.modules;\n"
+                "try:\n"
+                "    morphiq_sdk.MorphIQ(api_key='package-test', protocol='grpc')\n"
+                "except ImportError as error:\n"
+                "    assert 'morphiq-sdk[grpc]' in str(error)\n"
+                "else:\n"
+                "    raise AssertionError('gRPC worked without optional dependencies')\n"
                 "from morphiq_sdk import PriceProvider; "
                 "provider: PriceProvider = morphiq_sdk_yahoo.YahooPriceProvider(); "
                 "from datetime import date;\n"
@@ -90,6 +98,7 @@ def main() -> None:
                 "assert morphiq_sdk.__version__ == sys.argv[1]; "
                 "assert morphiq_sdk.__version__ == version('morphiq-sdk'); "
                 "assert files('morphiq_sdk').joinpath('py.typed').is_file(); "
+                "assert files('morphiq_sdk').joinpath('_grpc_descriptor.bin').is_file(); "
                 "assert files('morphiq_sdk_yahoo').joinpath('py.typed').is_file(); "
                 "print('Isolated wheel import and typing marker verified:', "
                 "morphiq_sdk.__version__)",
@@ -153,6 +162,46 @@ def main() -> None:
                 """),
                 str(root / "tests/fixtures/batch.json"),
                 str(root / "tests/fixtures/standard_greeks.json"),
+            ],
+            cwd=temporary,
+            check=True,
+        )
+
+        # Check the optional gRPC extra in the isolated wheel environment.
+        subprocess.run(
+            [str(python), "-m", "pip", "install", f"{wheels[0]}[grpc]"],
+            cwd=temporary,
+            check=True,
+        )
+        subprocess.run(
+            [
+                str(python),
+                "-I",
+                "-c",
+                textwrap.dedent("""\
+                import json
+                import sys
+                from pathlib import Path
+                from morphiq_sdk import MorphIQ, OptionsPriceResponse
+                from morphiq_sdk._grpc import decode_response, encode_request
+
+                case = json.loads(Path(sys.argv[1]).read_text())['cases'][0]
+                raw_req = encode_request('PriceRequest', case['request'])
+                assert decode_response('PriceRequest', raw_req) == case['request']
+                raw_res = encode_request('PriceResponse', case['response'])
+                parsed = OptionsPriceResponse.model_validate(
+                    decode_response('PriceResponse', raw_res)
+                )
+                assert parsed.model_dump(exclude_unset=True) == case['response']
+                with MorphIQ(
+                    api_key='package-test',
+                    base_url='http://127.0.0.1:50051',
+                    protocol='grpc',
+                ):
+                    pass
+                print('Isolated gRPC extra and descriptor transcoding verified')
+                """),
+                str(root / "tests/fixtures/pricing.json"),
             ],
             cwd=temporary,
             check=True,

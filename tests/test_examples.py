@@ -33,7 +33,8 @@ def test_examples_import_without_credentials_or_requests():
             "examples.implied_volatility, examples.implied_volatility_async, "
             "examples.implied_greeks, examples.implied_greeks_async, "
             "examples.batch_price, examples.batch_price_async, "
-            "examples.chunked_price, examples.chunked_price_async, examples.tabular_price",
+            "examples.chunked_price, examples.chunked_price_async, examples.tabular_price, "
+            "examples.grpc_quickstart, examples.grpc_async",
         ],
         cwd=ROOT,
         env=environment,

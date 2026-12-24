@@ -9,8 +9,14 @@ asynchronous calls. Pricing, Greeks, implied volatility and implied Greeks
 support ordered batches. Runnable examples and interactive notebooks cover option
 valuation, sensitivity analysis, scenarios, books and market-regime identification.
 
-See the [documentation index](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/README.md) for all feature guides and the
-[Python API reference](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/API.md) for methods, models and errors.
+See the [MorphIQ Labs Python SDK guide](https://developers.morphiqlabs.com/docs/python)
+and [API reference](https://developers.morphiqlabs.com/docs) for hosted service docs
+([Greeks](https://developers.morphiqlabs.com/docs/greeks),
+[pricing models](https://developers.morphiqlabs.com/docs/pricing-models),
+[market regimes](https://developers.morphiqlabs.com/docs/regime), and the worked walkthrough
+[What changes an option's price?](https://research.morphiqlabs.com/posts/what-changes-an-options-price)),
+or browse the repository [documentation index](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/README.md)
+and [Python API reference](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/API.md).
 
 This client targets the MorphIQ API **0.10** surface (**API v1 · Beta**,
 contract label `0.1.0`): `collection:verb` routes, `option` / `market` / `model`
@@ -110,6 +116,12 @@ ID for support.
 See [the quickstart guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/QUICKSTART.md)
 for input units, async usage, configuration and errors.
 
+To turn your first request into an analysis, follow
+[Your first option analysis](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/FIRST_ANALYSIS.md):
+install the published SDK, value a synthetic call, read its Greeks, draw a
+nine-point spot-sensitivity chart and change volatility. The standalone script
+quotes both calculations before execution and accepts an explicit total CU budget.
+
 ## Scenarios and books
 
 The SDK supports `client.options.revalue` and `client.options.solve_scenario`,
@@ -120,6 +132,20 @@ signed positions, strategy membership and expiry/strike P&L attribution.
 
 See the [scenario and book guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/SCENARIOS.md)
 and the standalone notebooks in `notebooks/scenarios/` and `notebooks/books/`.
+
+## Unary gRPC transport
+
+Install the optional `grpc` extra to call all 19 API v1 operations over unary
+gRPC with the same typed models, `max_cu` ceilings and error classes:
+
+```sh
+python -m pip install 'morphiq-sdk[grpc]'
+python examples/grpc_quickstart.py
+python examples/grpc_async.py --execute
+```
+
+Pass `protocol="grpc"` to `MorphIQ(...)` or `AsyncMorphIQ(...)`. See the
+[gRPC guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/GRPC.md).
 
 ## Repository examples and notebooks
 

@@ -13,11 +13,20 @@ import json
 import os
 from collections.abc import Sequence
 from types import TracebackType
-from typing import Any, Protocol, TypeVar
+from typing import Any, Literal, Protocol, TypeVar
 
 import httpx
 from pydantic import ValidationError
 
+from ._grpc import (
+    _import_grpc,
+    build_call_metadata,
+    create_async_channel,
+    create_sync_channel,
+    invoke_async,
+    invoke_sync,
+    timeout_seconds,
+)
 from .errors import APIError, RateLimitError, RequestTimeout, ResponseError, TransportError
 from .models import (
     BooksExplainRequest,
@@ -870,8 +879,10 @@ class MorphIQ:
     ``client.models`` and ``client.rate_card``.
     The API URL defaults to https://api.morphiqlabs.com; override it with
     ``base_url`` or MORPHIQ_API_BASE_URL. ``api_key`` falls back to MORPHIQ_API_KEY.
-    A numeric timeout applies to connect/read/write/pool waits;
-    pass ``httpx.Timeout`` to tune them separately. Use a context manager or close().
+    Pass ``protocol="grpc"`` (with ``morphiq-sdk[grpc]`` installed) to call the same
+    19 operations over unary gRPC. A numeric timeout applies to connect/read/write/pool
+    waits (or the per-call gRPC deadline); pass ``httpx.Timeout`` to tune HTTP separately.
+    Use a context manager or close().
     """
 
     def __init__(
@@ -881,19 +892,40 @@ class MorphIQ:
         api_key: str | None = None,
         timeout: float | httpx.Timeout = 30.0,
         allow_unauthenticated: bool = False,
+        protocol: Literal["http", "grpc"] = "http",
         transport: httpx.BaseTransport | None = None,
+        grpc_channel: Any | None = None,
     ) -> None:
+        if protocol not in ("http", "grpc"):
+            raise ValueError("protocol must be 'http' or 'grpc'.")
+        if protocol == "grpc" and transport is not None:
+            raise ValueError("transport applies only to HTTP; pass grpc_channel for gRPC.")
+        if protocol == "http" and grpc_channel is not None:
+            raise ValueError("grpc_channel requires protocol='grpc'.")
         self._config = _Configuration(
             base_url=base_url, api_key=api_key, allow_unauthenticated=allow_unauthenticated
         )
-        self._http = httpx.Client(
-            base_url=self._config.url,
-            headers=self._config.headers(),
-            timeout=timeout,
-            transport=transport,
-            follow_redirects=False,
-            trust_env=False,
-        )
+        self._protocol: Literal["http", "grpc"] = protocol
+        self._http: httpx.Client | None = None
+        self._grpc_channel: Any | None = None
+        self._owns_grpc_channel = False
+        self._grpc_timeout = timeout_seconds(timeout)
+        if protocol == "grpc":
+            if grpc_channel is not None:
+                _import_grpc()
+                self._grpc_channel = grpc_channel
+            else:
+                self._grpc_channel = create_sync_channel(self._config.url)
+                self._owns_grpc_channel = True
+        else:
+            self._http = httpx.Client(
+                base_url=self._config.url,
+                headers=self._config.headers(),
+                timeout=timeout,
+                transport=transport,
+                follow_redirects=False,
+                trust_env=False,
+            )
         self.options = OptionsMethods(self)
         self.books = BooksMethods(self)
         self.series = SeriesMethods(self)
@@ -915,6 +947,22 @@ class MorphIQ:
         if not public:
             self._config.require_auth()
         headers = _cost_headers(max_cu)
+        if self._protocol == "grpc":
+            grpc_payload: dict[str, Any] | None = payload if payload is not None else params
+            metadata = build_call_metadata(api_key=self._config._key, max_cu=max_cu, public=public)
+            result: _ResponseType = invoke_sync(
+                self._grpc_channel,
+                path,
+                grpc_payload,
+                model,
+                timeout=self._grpc_timeout,
+                metadata=metadata,
+                billable=billable,
+                key=self._config._key,
+                transport_message=_transport_message,
+            )
+            return result
+        assert self._http is not None
         try:
             request = self._http.build_request(
                 method, path, json=payload, params=params, headers=headers
@@ -931,10 +979,14 @@ class MorphIQ:
         return self._config.decode(response, model)
 
     def close(self) -> None:
-        self._http.close()
+        if self._http is not None:
+            self._http.close()
+        if self._grpc_channel is not None and self._owns_grpc_channel:
+            self._grpc_channel.close()
 
     def __enter__(self) -> MorphIQ:
-        self._http.__enter__()
+        if self._http is not None:
+            self._http.__enter__()
         return self
 
     def __exit__(
@@ -956,19 +1008,40 @@ class AsyncMorphIQ:
         api_key: str | None = None,
         timeout: float | httpx.Timeout = 30.0,
         allow_unauthenticated: bool = False,
+        protocol: Literal["http", "grpc"] = "http",
         transport: httpx.AsyncBaseTransport | None = None,
+        grpc_channel: Any | None = None,
     ) -> None:
+        if protocol not in ("http", "grpc"):
+            raise ValueError("protocol must be 'http' or 'grpc'.")
+        if protocol == "grpc" and transport is not None:
+            raise ValueError("transport applies only to HTTP; pass grpc_channel for gRPC.")
+        if protocol == "http" and grpc_channel is not None:
+            raise ValueError("grpc_channel requires protocol='grpc'.")
         self._config = _Configuration(
             base_url=base_url, api_key=api_key, allow_unauthenticated=allow_unauthenticated
         )
-        self._http = httpx.AsyncClient(
-            base_url=self._config.url,
-            headers=self._config.headers(),
-            timeout=timeout,
-            transport=transport,
-            follow_redirects=False,
-            trust_env=False,
-        )
+        self._protocol: Literal["http", "grpc"] = protocol
+        self._http: httpx.AsyncClient | None = None
+        self._grpc_channel: Any | None = None
+        self._owns_grpc_channel = False
+        self._grpc_timeout = timeout_seconds(timeout)
+        if protocol == "grpc":
+            if grpc_channel is not None:
+                _import_grpc()
+                self._grpc_channel = grpc_channel
+            else:
+                self._grpc_channel = create_async_channel(self._config.url)
+                self._owns_grpc_channel = True
+        else:
+            self._http = httpx.AsyncClient(
+                base_url=self._config.url,
+                headers=self._config.headers(),
+                timeout=timeout,
+                transport=transport,
+                follow_redirects=False,
+                trust_env=False,
+            )
         self.options = AsyncOptionsMethods(self)
         self.books = AsyncBooksMethods(self)
         self.series = AsyncSeriesMethods(self)
@@ -990,6 +1063,22 @@ class AsyncMorphIQ:
         if not public:
             self._config.require_auth()
         headers = _cost_headers(max_cu)
+        if self._protocol == "grpc":
+            grpc_payload: dict[str, Any] | None = payload if payload is not None else params
+            metadata = build_call_metadata(api_key=self._config._key, max_cu=max_cu, public=public)
+            result: _ResponseType = await invoke_async(
+                self._grpc_channel,
+                path,
+                grpc_payload,
+                model,
+                timeout=self._grpc_timeout,
+                metadata=metadata,
+                billable=billable,
+                key=self._config._key,
+                transport_message=_transport_message,
+            )
+            return result
+        assert self._http is not None
         try:
             request = self._http.build_request(
                 method, path, json=payload, params=params, headers=headers
@@ -1006,10 +1095,14 @@ class AsyncMorphIQ:
         return self._config.decode(response, model)
 
     async def aclose(self) -> None:
-        await self._http.aclose()
+        if self._http is not None:
+            await self._http.aclose()
+        if self._grpc_channel is not None and self._owns_grpc_channel:
+            await self._grpc_channel.close()
 
     async def __aenter__(self) -> AsyncMorphIQ:
-        await self._http.__aenter__()
+        if self._http is not None:
+            await self._http.__aenter__()
         return self
 
     async def __aexit__(

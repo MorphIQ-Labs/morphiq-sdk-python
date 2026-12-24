@@ -1,5 +1,10 @@
 # Executable cookbook
 
+Start with [Your first option analysis](../docs/FIRST_ANALYSIS.md) for a complete
+valuation-to-chart workflow using the published SDK. Download one standalone
+script, review its two quotes, then explicitly run the baseline and nine-point
+spot sweep. Plotting is optional; no editable install or market-data feed is needed.
+
 Get your API key from the
 [MorphIQ Labs developer portal](https://developers.morphiqlabs.com). After
 [installing the SDK](../docs/QUICKSTART.md), clone the repository to get these
@@ -167,3 +172,20 @@ python examples/book_solve.py
 [The guide](../docs/SCENARIOS.md) explains targets, units, coverage, signed values
 and quotation. The [local solver app](solver_app/README.md) separates Quote and
 Solve into explicit actions with a single-use quote and retained receipts.
+
+## Optional unary gRPC transport
+
+Install the optional `grpc` extra to run the sync and async gRPC examples:
+
+```sh
+python -m pip install -e '.[grpc]'
+export MORPHIQ_API_KEY="YOUR_API_KEY"
+python examples/grpc_quickstart.py
+python examples/grpc_async.py
+python examples/grpc_async.py --execute
+```
+
+`grpc_quickstart.py` calls `models.list()`, `options.price()` and
+`books.revalue()` over `MorphIQ(protocol="grpc")`. `grpc_async.py` quotes a
+two-contract batch with `AsyncMorphIQ(protocol="grpc")` and executes it with
+`--execute` under the quoted `max_cu` ceiling. See [the gRPC guide](../docs/GRPC.md).

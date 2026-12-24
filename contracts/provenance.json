@@ -31,5 +31,18 @@
     "source_commit": "4809233ade17132517a74dfc0ea4aebb087386d9",
     "sha256": "68985d43f276fe525f46fbc9dc650a172f1303298bcc831da59f8cfee2dbb4c8",
     "note": "Existing synthetic pricing fixtures retain their recorded API v0.10.0 identity; their responses are validated against the current contract separately."
+  },
+  "protobuf": {
+    "source_commit": "605c0da8",
+    "source_path": "services/api/proto/morphiq/api/v1",
+    "descriptor_path": "src/morphiq_sdk/_grpc_descriptor.bin",
+    "descriptor_sha256": "3bd8a58c3c95acbc7a68c5650c6303292b54bae7014ad9eb3fcd7e8bfb3e898a",
+    "files": {
+      "books.proto": "5ba5a684e3fb257132f2aa04e20360f1c54cfe11f7f323829f59ff674035c40f",
+      "models.proto": "8a6036559353ae630665b9c2310af381e7d47e9b23bd307879ddde1f6a48be69",
+      "options.proto": "4b92e193434de89157383e57f43c77c8fc71f924046defd1f6b9dd5e067908be",
+      "rate_card.proto": "512412051a1d2ccb50acd62f579e7d398795f54a3fa5b39aa2c3dc467faa6482",
+      "series.proto": "e756d14cdd0213f3a5a44f3bde72c4b1eaf7c1802f160fe56603d5950b20d5bf"
+    }
   }
 }

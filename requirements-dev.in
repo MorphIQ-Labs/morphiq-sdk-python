@@ -1,4 +1,6 @@
 -r requirements-notebook.in
+grpcio>=1.68,<2
+protobuf>=4.25,<8
 build==1.6.1
 editables==0.6
 hatchling==1.32.4

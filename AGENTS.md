@@ -45,7 +45,7 @@ run full CI and exercise prose, mixed, renamed and unknown-path cases.
   notebook outputs, logs and distributions.
 - Do not introduce blanket retries: a timeout may occur after charge commitment.
   Keep chunking/concurrency explicit and avoid hardcoded customer plan limits.
-- Keep pandas, plotting and notebook tooling optional. Examples are executable
+- Keep pandas, plotting, gRPC (`morphiq-sdk[grpc]`) and notebook tooling optional. Examples are executable
   scripts with synthetic fixtures. Notebooks are ready-to-use analysis workspaces
   with controls, data loading and results, verified against the contract/examples.
   Keep SDK demonstrations in examples/, not in the notebook user flow.
