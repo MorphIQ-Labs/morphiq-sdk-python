@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package morphiq.api.v1;
+
+import "morphiq/api/v1/books.proto";
+import "morphiq/api/v1/options.proto";
+import "morphiq/api/v1/series.proto";
+
+// The Protobuf and gRPC form of the `rate-card` operations (ADR 0011
+// `rate_card.get` and `rate_card.quote`). Messages mirror the JSON shapes.
+// Neither call executes, reserves or charges anything.
+service RateCardService {
+  rpc Get(RateCardServiceGetRequest) returns (RateCardServiceGetResponse);
+  rpc Quote(RateCardServiceQuoteRequest) returns (RateCardServiceQuoteResponse);
+}
+
+// The HTTP query filters of `GET /v1/rate-card`.
+message RateCardServiceGetRequest {
+  optional string rate_class = 1;
+  optional string model = 2;
+}
+
+message RateCardServiceGetResponse {
+  RateCard schedule = 1;
+  ResponseMetadata metadata = 2;
+}
+
+message RateCard {
+  string schedule_id = 1;
+  string schedule_version = 2;
+  uint32 record_version = 3;
+  string policy_revision = 4;
+  string effective_from = 5;
+  optional string effective_until = 6;
+  uint64 fixed_request_cu = 7;
+  uint64 minimum_charge_cu = 8;
+  optional uint64 mcp_cu_per_unit = 9;
+  string rounding = 10;
+  string failure_charging = 11;
+  repeated Rate rates = 12;
+}
+
+message Rate {
+  string rate_class = 1;
+  string model = 2;
+  string billing_unit = 3;
+  uint64 cu_per_unit = 4;
+  uint32 max_discrete_dividends = 5;
+}
+
+// The set branch names the quoted operation (the JSON `operation`, its ADR
+// 0011 id) and carries the body that operation would receive (the JSON
+// `request`).
+message RateCardServiceQuoteRequest {
+  oneof operation {
+    PriceRequest options_price = 1;
+    BatchPriceRequest options_batch_price = 2;
+    ImpliedVolatilityRequest options_implied_volatility = 3;
+    BatchImpliedVolatilityRequest options_batch_implied_volatility = 4;
+    GreeksRequest options_greeks = 5;
+    BatchGreeksRequest options_batch_greeks = 6;
+    StandardGreeksRequest options_standard_greeks = 7;
+    BatchStandardGreeksRequest options_batch_standard_greeks = 8;
+    ImpliedGreeksRequest options_implied_greeks = 9;
+    BatchImpliedGreeksRequest options_batch_implied_greeks = 10;
+    RevalueRequest options_revalue = 11;
+    SolveScenarioRequest options_solve_scenario = 12;
+    BooksServiceRevalueRequest books_revalue = 13;
+    BooksServiceExplainRequest books_explain = 14;
+    BooksServiceSolveScenarioRequest books_solve_scenario = 15;
+    SeriesServiceIdentifyRegimeRequest series_identify_regime = 16;
+  }
+}
+
+message RateCardServiceQuoteResponse {
+  Quote quote = 1;
+  repeated QuotedModel resolved_models = 2;
+  ResponseMetadata metadata = 3;
+}
+
+message Quote {
+  uint64 total_cu = 1;
+  uint64 fixed_cu = 2;
+  uint64 variable_cu = 3;
+  uint64 minimum_charge_cu = 4;
+  repeated QuoteLine lines = 5;
+}
+
+message QuoteLine {
+  string rate_class = 1;
+  string model = 2;
+  string billing_unit = 3;
+  uint64 quantity = 4;
+  uint64 cu_per_unit = 5;
+  uint64 variable_cu = 6;
+}
+
+message QuotedModel {
+  string model = 1;
+  uint64 quantity = 2;
+}

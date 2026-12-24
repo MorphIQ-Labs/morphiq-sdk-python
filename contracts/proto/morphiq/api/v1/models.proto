@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package morphiq.api.v1;
+
+import "morphiq/api/v1/options.proto";
+
+// The Protobuf and gRPC form of `GET /v1/models` (ADR 0011 `models.list`).
+// Messages mirror the JSON catalog. Like the HTTP route, the call needs no
+// API key and is not admitted, metered or charged.
+service ModelsService {
+  rpc List(ModelsServiceListRequest) returns (ModelsServiceListResponse);
+}
+
+// The catalog takes no parameters.
+message ModelsServiceListRequest {}
+
+message ModelsServiceListResponse {
+  repeated ModelDescriptor models = 1;
+  repeated EngineIdentity engines = 2;
+  // Units of each Greek the catalog names.
+  map<string, string> greek_units = 3;
+  // Definitions of the symbols used in validity conditions.
+  map<string, string> validity_symbols = 4;
+}
+
+// One executable pricing model. A listed model is a compiled capability, not
+// an entitlement, rollout or price.
+message ModelDescriptor {
+  ResolvedPricingModel id = 1;
+  string name = 2;
+  string version = 3;
+  string model_version = 4;
+  string underlying_model = 5;
+  string method = 6;
+  repeated ExerciseStyle exercise_styles = 7;
+  repeated string dividend_support = 8;
+  repeated string operations = 9;
+  repeated string greeks = 10;
+  string guidance = 11;
+  repeated ModelConstraint constraints = 12;
+  repeated QuantityValidity validity = 13;
+  string notes = 14;
+}
+
+message ModelConstraint {
+  string quantity = 1;
+  string description = 2;
+  optional double minimum = 3;
+  optional double maximum = 4;
+}
+
+enum ValidityStatus {
+  VALIDITY_STATUS_UNSPECIFIED = 0;
+  VALIDITY_STATUS_VALIDATED = 1;
+  VALIDITY_STATUS_NOT_STATED = 2;
+  VALIDITY_STATUS_NOT_OFFERED = 3;
+}
+
+enum ValidityCriterion {
+  VALIDITY_CRITERION_UNSPECIFIED = 0;
+  VALIDITY_CRITERION_STRICT = 1;
+  VALIDITY_CRITERION_APPROXIMATION = 2;
+  VALIDITY_CRITERION_INVERSE_OF_PRICE = 3;
+}
+
+message ValidityTolerance {
+  double relative = 1;
+  double absolute = 2;
+  string absolute_unit = 3;
+}
+
+// The engine's stated validity for one quantity of a model.
+message QuantityValidity {
+  string quantity = 1;
+  ValidityStatus status = 2;
+  optional ValidityCriterion criterion = 3;
+  repeated ValidityBound region = 4;
+  optional string outside = 5;
+  ValidityTolerance tolerance = 6;
+}
+
+// One conjunct of a validated region. The set branch is the JSON `kind`.
+message ValidityBound {
+  oneof kind {
+    ValidityInterval interval = 1;
+    ValidityCondition condition = 2;
+  }
+}
+
+// `minimum <= input <= maximum`; an absent end is open.
+message ValidityInterval {
+  string input = 1;
+  optional double minimum = 2;
+  optional double maximum = 3;
+}
+
+// A condition quoted from the engine; symbols are in `validity_symbols`.
+message ValidityCondition {
+  string name = 1;
+  string formula = 2;
+}

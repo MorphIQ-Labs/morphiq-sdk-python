@@ -17,7 +17,9 @@ these keyword-only arguments:
 | `base_url: str \| None` | Explicit URL, otherwise `MORPHIQ_API_BASE_URL`, otherwise `https://api.morphiqlabs.com`. Use the API root, not an operation path. |
 | `timeout: float \| httpx.Timeout` | `30.0` seconds per connection/read/write/pool wait, not a total request deadline. |
 | `allow_unauthenticated: bool` | `False`. Set `True` only for a controlled open development service; it does not bypass authentication on a protected service. |
-| `transport` | `None`. Optional `httpx.BaseTransport` for sync or `httpx.AsyncBaseTransport` for async, including controlled test transports. |
+| `protocol: Literal["http", "grpc"]` | `"http"`. Set `"grpc"` (requires `morphiq-sdk[grpc]`) to call all 19 operations over unary gRPC with retries disabled. See [GRPC.md](GRPC.md). |
+| `transport` | `None`. Optional `httpx.BaseTransport` for sync or `httpx.AsyncBaseTransport` for async (HTTP only), including controlled test transports. |
+| `grpc_channel` | `None`. Optional `grpc.Channel` or `grpc.aio.Channel` when `protocol="grpc"`. Caller-owned; not closed by `close()` / `aclose()`. |
 
 Use `with MorphIQ() as client` or `async with AsyncMorphIQ() as client` to close
 connection pools. Explicit alternatives are `client.close()` and

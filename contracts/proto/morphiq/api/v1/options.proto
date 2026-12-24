@@ -1,0 +1,665 @@
+syntax = "proto3";
+
+package morphiq.api.v1;
+
+// The Protobuf and gRPC form of the HTTP `options` operations (ADR 0011).
+// Messages mirror the JSON request and response shapes; RPC message names
+// follow the RPC within OptionsService, so `options.price` is
+// `OptionsService/Price(PriceRequest) returns (PriceResponse)`.
+
+enum ExerciseStyle {
+  EXERCISE_STYLE_UNSPECIFIED = 0;
+  EXERCISE_STYLE_EUROPEAN = 1;
+  EXERCISE_STYLE_AMERICAN = 2;
+}
+
+enum OptionType {
+  OPTION_TYPE_UNSPECIFIED = 0;
+  OPTION_TYPE_CALL = 1;
+  OPTION_TYPE_PUT = 2;
+}
+
+// A model selector from GET /v1/models, or AUTO.
+enum PricingModel {
+  PRICING_MODEL_UNSPECIFIED = 0;
+  PRICING_MODEL_AUTO = 1;
+  PRICING_MODEL_BLACK_SCHOLES_MERTON = 2;
+  PRICING_MODEL_BLACK_SCHOLES_MERTON_QDFP = 3;
+  PRICING_MODEL_BLACK_SCHOLES_MERTON_FD = 4;
+  PRICING_MODEL_BJERKSUND_STENSLAND_1993 = 5;
+}
+
+// The model a result was computed with; never AUTO.
+enum ResolvedPricingModel {
+  RESOLVED_PRICING_MODEL_UNSPECIFIED = 0;
+  RESOLVED_PRICING_MODEL_BLACK_SCHOLES_MERTON = 1;
+  RESOLVED_PRICING_MODEL_BLACK_SCHOLES_MERTON_QDFP = 2;
+  RESOLVED_PRICING_MODEL_BLACK_SCHOLES_MERTON_FD = 3;
+  RESOLVED_PRICING_MODEL_BJERKSUND_STENSLAND_1993 = 4;
+}
+
+// The option's contract terms.
+message Option {
+  OptionType type = 1;
+  ExerciseStyle exercise_style = 2;
+  optional double strike = 3;
+  optional double time_to_expiry_years = 4;
+}
+
+message DividendEvent {
+  optional double ex_time_years = 1;
+  optional double cash_amount = 2;
+}
+
+// Market state of the underlying. Rates and yields are annual decimals.
+message Market {
+  optional double spot = 1;
+  optional double risk_free_rate = 2;
+  optional double dividend_yield = 3;
+  // Discrete cash dividends; the cash-dividend model only, at most 16.
+  repeated DividendEvent dividends = 4;
+}
+
+message ModelSelection {
+  PricingModel id = 1;
+  // Optional algorithm pin, for example `qd_fixed_point/1`.
+  optional string version = 2;
+}
+
+message ModelIdentity {
+  ResolvedPricingModel id = 1;
+  string version = 2;
+}
+
+message EngineIdentity {
+  string name = 1;
+  string version = 2;
+  string revision = 3;
+}
+
+message ContractIdentity {
+  // API contract version label.
+  string version = 1;
+  // SHA-256 of the served HTTP contract document (`GET /openapi.json`), lowercase hex.
+  string sha256 = 2;
+}
+
+message RateCardIdentity {
+  string id = 1;
+  string version = 2;
+}
+
+// Commercial evidence in Compute Units (CU).
+message BillingMetadata {
+  optional uint64 quoted_cu = 1;
+  optional uint64 charged_cu = 2;
+  RateCardIdentity rate_card = 3;
+}
+
+message BudgetMetadata {
+  optional string period = 1;
+  // UTC end of the budget period.
+  optional string resets_at = 2;
+  // Estimated CU remaining in the budget period, as this instance last observed it.
+  optional uint64 remaining_estimate_cu = 3;
+}
+
+message PolicyMetadata {
+  // Versioned plan reference, formatted as id@version.
+  string plan = 1;
+  // Full opaque revision of the pinned policy.
+  string revision = 2;
+}
+
+// Metadata shared by every response and error. Absent groups are omitted.
+message ResponseMetadata {
+  string request_id = 1;
+  // Service release that produced this response.
+  string service_version = 2;
+  ContractIdentity contract = 3;
+  repeated EngineIdentity engines = 4;
+  BillingMetadata billing = 5;
+  BudgetMetadata budget = 6;
+  PolicyMetadata policy = 7;
+}
+
+// RFC 9457 problem details, as the HTTP JSON error body and failed items carry
+// them. Also explains an unavailable Greek, with the status that Greek's request
+// would have returned alone.
+message Problem {
+  string code = 1;
+  string type = 2;
+  string title = 3;
+  uint32 status = 4;
+  string detail = 5;
+  optional string field = 6;
+  // Where a target solve stopped, when the pricing method refused a level.
+  optional SolveTrialContext solve_trial = 7;
+}
+
+// A failed gRPC call's detail: the metadata and stable error an HTTP error
+// envelope carries. Sent as the sole `google.rpc.Status.details` entry in
+// `grpc-status-details-bin`.
+message ErrorResponse {
+  ResponseMetadata metadata = 1;
+  Problem error = 2;
+}
+
+message PriceRequest {
+  Option option = 1;
+  Market market = 2;
+  // Annual lognormal volatility, as a decimal.
+  optional double volatility = 3;
+  ModelSelection model = 4;
+}
+
+message PriceResult {
+  double price = 1;
+  ModelIdentity model = 2;
+}
+
+message PriceResponse {
+  ResponseMetadata metadata = 1;
+  PriceResult result = 2;
+}
+
+message BatchPriceRequest {
+  repeated PriceRequest items = 1;
+}
+
+message BatchPriceItemResult {
+  uint32 index = 1;
+  oneof outcome {
+    PriceResult result = 2;
+    Problem error = 3;
+  }
+}
+
+message BatchPriceResponse {
+  ResponseMetadata metadata = 1;
+  repeated BatchPriceItemResult results = 2;
+}
+
+enum ResidualBasis {
+  RESIDUAL_BASIS_UNSPECIFIED = 0;
+  RESIDUAL_BASIS_FORWARD_NORMALISED_PRICE = 1;
+  RESIDUAL_BASIS_OPTION_PRICE = 2;
+}
+
+message ImpliedVolatilityRequest {
+  Option option = 1;
+  Market market = 2;
+  // The observed premium to invert.
+  optional double market_price = 3;
+  ModelSelection model = 4;
+}
+
+message ImpliedVolatilityResult {
+  // Decimal fraction, on the same basis as PriceRequest.volatility.
+  double implied_volatility = 1;
+  uint32 iterations = 2;
+  // Whether the solve left its primary path. This is not a quality signal on
+  // its own: an American solve inverts by bisection and reports true for every
+  // live solve.
+  bool used_fallback = 3;
+  double residual = 4;
+  ResidualBasis residual_basis = 5;
+  // Which model was inverted; volatilities from different models answer
+  // different questions.
+  ModelIdentity model = 6;
+}
+
+message ImpliedVolatilityResponse {
+  ResponseMetadata metadata = 1;
+  ImpliedVolatilityResult result = 2;
+}
+
+message BatchImpliedVolatilityRequest {
+  repeated ImpliedVolatilityRequest items = 1;
+}
+
+message BatchImpliedVolatilityItemResult {
+  uint32 index = 1;
+  oneof outcome {
+    ImpliedVolatilityResult result = 2;
+    Problem error = 3;
+  }
+}
+
+message BatchImpliedVolatilityResponse {
+  ResponseMetadata metadata = 1;
+  repeated BatchImpliedVolatilityItemResult results = 2;
+}
+
+// Available subset of delta, gamma, theta, vega and rho. Theta is per year;
+// vega is per unit volatility; rho per unit rate.
+message StandardGreeks {
+  optional double delta = 1;
+  optional double gamma = 2;
+  optional double theta = 3;
+  optional double vega = 4;
+  optional double rho = 5;
+  // An absent value is unavailable, never an implied zero.
+  map<string, Problem> unavailable = 6;
+}
+
+// Available subset of the ten named sensitivities. Time derivatives (theta,
+// charm, veta, color) are PER YEAR; vega is per unit volatility. Nothing else
+// is rescaled.
+message Greeks {
+  optional double delta = 1;
+  optional double gamma = 2;
+  optional double theta = 3;
+  optional double vega = 4;
+  optional double rho = 5;
+  optional double vanna = 6;
+  optional double volga = 7;
+  optional double charm = 8;
+  optional double veta = 9;
+  optional double color = 10;
+  // An absent value is unavailable, never an implied zero.
+  map<string, Problem> unavailable = 11;
+}
+
+message StandardGreeksRequest {
+  Option option = 1;
+  Market market = 2;
+  optional double volatility = 3;
+  ModelSelection model = 4;
+}
+
+message StandardGreeksResult {
+  double price = 1;
+  StandardGreeks greeks = 2;
+  ModelIdentity model = 3;
+}
+
+message StandardGreeksResponse {
+  ResponseMetadata metadata = 1;
+  StandardGreeksResult result = 2;
+}
+
+message BatchStandardGreeksRequest {
+  repeated StandardGreeksRequest items = 1;
+}
+
+message BatchStandardGreeksItemResult {
+  uint32 index = 1;
+  oneof outcome {
+    StandardGreeksResult result = 2;
+    Problem error = 3;
+  }
+}
+
+message BatchStandardGreeksResponse {
+  ResponseMetadata metadata = 1;
+  repeated BatchStandardGreeksItemResult results = 2;
+}
+
+message GreeksRequest {
+  Option option = 1;
+  Market market = 2;
+  optional double volatility = 3;
+  ModelSelection model = 4;
+}
+
+message GreeksResult {
+  double price = 1;
+  Greeks greeks = 2;
+  ModelIdentity model = 3;
+}
+
+message GreeksResponse {
+  ResponseMetadata metadata = 1;
+  GreeksResult result = 2;
+}
+
+message BatchGreeksRequest {
+  repeated GreeksRequest items = 1;
+}
+
+message BatchGreeksItemResult {
+  uint32 index = 1;
+  oneof outcome {
+    GreeksResult result = 2;
+    Problem error = 3;
+  }
+}
+
+message BatchGreeksResponse {
+  ResponseMetadata metadata = 1;
+  repeated BatchGreeksItemResult results = 2;
+}
+
+// Solve the implied volatility from the premium, then evaluate price and all
+// ten Greeks at it, in one admission.
+message ImpliedGreeksRequest {
+  Option option = 1;
+  Market market = 2;
+  optional double market_price = 3;
+  ModelSelection model = 4;
+}
+
+message ImpliedGreeksResult {
+  double price = 1;
+  Greeks greeks = 2;
+  ImpliedVolatilityResult implied_volatility = 3;
+  ModelIdentity model = 4;
+}
+
+message ImpliedGreeksResponse {
+  ResponseMetadata metadata = 1;
+  ImpliedGreeksResult result = 2;
+}
+
+message BatchImpliedGreeksRequest {
+  repeated ImpliedGreeksRequest items = 1;
+}
+
+message BatchImpliedGreeksItemResult {
+  uint32 index = 1;
+  oneof outcome {
+    ImpliedGreeksResult result = 2;
+    Problem error = 3;
+  }
+}
+
+message BatchImpliedGreeksResponse {
+  ResponseMetadata metadata = 1;
+  repeated BatchImpliedGreeksItemResult results = 2;
+}
+
+// One option revalued at explicit scenario points (`options.revalue`).
+message RevalueRequest {
+  Option option = 1;
+  Market market = 2;
+  optional double volatility = 3;
+  ModelSelection model = 4;
+  // Scales each point's price change into P&L.
+  ScenarioPosition position = 5;
+  repeated ScenarioPoint scenarios = 6;
+}
+
+// One point: each set member replaces or shifts the base input.
+message ScenarioPoint {
+  optional double spot = 1;
+  optional double spot_change = 2;
+  optional double volatility = 3;
+  optional double elapsed_time_years = 4;
+}
+
+message ScenarioPosition {
+  optional double quantity = 1;
+  optional double multiplier = 2;
+}
+
+enum PnlBasis {
+  PNL_BASIS_UNSPECIFIED = 0;
+  PNL_BASIS_BASE_MODEL_VALUE = 1;
+  PNL_BASIS_SIGNED_REFERENCE_NET_VALUE = 2;
+}
+
+message ScenarioValuation {
+  PriceRequest inputs = 1;
+  PriceResult result = 2;
+}
+
+// One scenario point's outcome, in request order. The set branch is the
+// JSON `status`.
+message ScenarioItem {
+  uint32 index = 1;
+  PriceRequest inputs = 2;
+  oneof status {
+    ScenarioSuccess success = 3;
+    ScenarioError error = 4;
+  }
+}
+
+message ScenarioSuccess {
+  PriceResult result = 1;
+  double price_change = 2;
+  optional double pnl = 3;
+}
+
+message ScenarioError {
+  Problem error = 1;
+}
+
+message RevalueResult {
+  ScenarioValuation base = 1;
+  repeated ScenarioItem scenarios = 2;
+  ScenarioPosition position = 3;
+  optional PnlBasis pnl_basis = 4;
+}
+
+message RevalueResponse {
+  ResponseMetadata metadata = 1;
+  RevalueResult result = 2;
+}
+
+// Target-solve messages shared by `options.solve_scenario` and
+// `books.solve_scenario`.
+
+enum ScenarioSolveCoordinate {
+  SCENARIO_SOLVE_COORDINATE_UNSPECIFIED = 0;
+  SCENARIO_SOLVE_COORDINATE_SPOT = 1;
+  SCENARIO_SOLVE_COORDINATE_STRIKE = 2;
+  SCENARIO_SOLVE_COORDINATE_TIME_TO_EXPIRY = 3;
+  SCENARIO_SOLVE_COORDINATE_ELAPSED_TIME = 4;
+  SCENARIO_SOLVE_COORDINATE_RATE = 5;
+  SCENARIO_SOLVE_COORDINATE_DIVIDEND_YIELD = 6;
+  SCENARIO_SOLVE_COORDINATE_VOLATILITY = 7;
+}
+
+enum ScenarioSolveCoordinateUnit {
+  SCENARIO_SOLVE_COORDINATE_UNIT_UNSPECIFIED = 0;
+  SCENARIO_SOLVE_COORDINATE_UNIT_PRICE = 1;
+  SCENARIO_SOLVE_COORDINATE_UNIT_YEARS = 2;
+  SCENARIO_SOLVE_COORDINATE_UNIT_ANNUAL_RATE = 3;
+  SCENARIO_SOLVE_COORDINATE_UNIT_ANNUAL_VOLATILITY = 4;
+}
+
+enum ScenarioSolveOutcome {
+  SCENARIO_SOLVE_OUTCOME_UNSPECIFIED = 0;
+  SCENARIO_SOLVE_OUTCOME_SOLUTIONS_FOUND = 1;
+  SCENARIO_SOLVE_OUTCOME_NO_SOLUTION_DETECTED = 2;
+  SCENARIO_SOLVE_OUTCOME_INCOMPLETE = 3;
+}
+
+enum ScenarioSolveSign {
+  SCENARIO_SOLVE_SIGN_UNSPECIFIED = 0;
+  SCENARIO_SOLVE_SIGN_ABOVE_TARGET = 1;
+  SCENARIO_SOLVE_SIGN_BELOW_TARGET = 2;
+  SCENARIO_SOLVE_SIGN_AT_TARGET = 3;
+}
+
+enum ScenarioSolveCoverageBasis {
+  SCENARIO_SOLVE_COVERAGE_BASIS_UNSPECIFIED = 0;
+  SCENARIO_SOLVE_COVERAGE_BASIS_SCAN_RESOLUTION = 1;
+}
+
+enum ScenarioSolveUnresolvedReason {
+  SCENARIO_SOLVE_UNRESOLVED_REASON_UNSPECIFIED = 0;
+  SCENARIO_SOLVE_UNRESOLVED_REASON_REFINEMENT_BUDGET_EXHAUSTED = 1;
+  SCENARIO_SOLVE_UNRESOLVED_REASON_BRACKET_COLLAPSED_ABOVE_TOLERANCE = 2;
+  SCENARIO_SOLVE_UNRESOLVED_REASON_COORDINATE_TOLERANCE_REACHED = 3;
+  SCENARIO_SOLVE_UNRESOLVED_REASON_REPRESENTATIVE_OUT_OF_BAND = 4;
+}
+
+enum SolveTrialPhase {
+  SOLVE_TRIAL_PHASE_UNSPECIFIED = 0;
+  SOLVE_TRIAL_PHASE_DOMAIN_CHECK = 1;
+  SOLVE_TRIAL_PHASE_SEARCH = 2;
+}
+
+message ScenarioSolveProfile {
+  string id = 1;
+  uint32 scan_intervals = 2;
+  uint32 max_refinements = 3;
+  uint64 max_price_evaluations = 4;
+}
+
+// A root or a sampled interval. The set branch is the JSON `kind`.
+message ScenarioSolveBoundary {
+  oneof kind {
+    ScenarioSolveBoundaryPoint point = 1;
+    ScenarioSolveBoundaryInterval interval = 2;
+  }
+}
+
+message ScenarioSolveBoundaryPoint {
+  double coordinate = 1;
+  double value = 2;
+  bool crossing = 3;
+  uint32 refinements = 4;
+  double bracket_width = 5;
+}
+
+message ScenarioSolveBoundaryInterval {
+  double lower = 1;
+  double upper = 2;
+  double value = 3;
+}
+
+message ScenarioSolveRegion {
+  double lower = 1;
+  double upper = 2;
+  ScenarioSolveSign sign = 3;
+}
+
+// The set branch is the JSON `status`.
+message ScenarioSolveCoverage {
+  oneof status {
+    ScenarioSolveCoverageResolved resolved = 1;
+    ScenarioSolveCoverageUnresolved unresolved = 2;
+  }
+}
+
+message ScenarioSolveCoverageResolved {
+  ScenarioSolveCoverageBasis basis = 1;
+}
+
+message ScenarioSolveCoverageUnresolved {
+  ScenarioSolveCoverageBasis basis = 1;
+  repeated ScenarioSolveUnresolvedCell cells = 2;
+}
+
+message ScenarioSolveUnresolvedCell {
+  double lower = 1;
+  double upper = 2;
+  double best_coordinate = 3;
+  double best_abs_value_error = 4;
+  ScenarioSolveUnresolvedReason reason = 5;
+}
+
+// Where a target solve stopped (`Problem.solve_trial`).
+message SolveTrialContext {
+  SolveTrialPhase phase = 1;
+  ScenarioSolveCoordinate coordinate = 2;
+  double coordinate_value = 3;
+  uint64 evaluations = 4;
+}
+
+// options.solve_scenario: solve one input for a target price, P&L or Greek.
+message SolveScenarioRequest {
+  Option option = 1;
+  Market market = 2;
+  optional double volatility = 3;
+  ModelSelection model = 4;
+  ScenarioSolveTarget target = 5;
+  optional double lower = 6;
+  optional double upper = 7;
+  // Default spot.
+  ScenarioSolveCoordinate coordinate = 8;
+  optional double coordinate_tolerance = 9;
+  optional double value_tolerance = 10;
+  OptionsSolveScenarioAssumptions scenario = 11;
+}
+
+// Scenario assumptions applied to every trial.
+message OptionsSolveScenarioAssumptions {
+  optional double elapsed_time_years = 1;
+  optional double volatility = 2;
+}
+
+// The solve target. The set branch is the JSON `kind`.
+message ScenarioSolveTarget {
+  oneof kind {
+    ScenarioSolveTargetOptionPrice option_price = 1;
+    ScenarioSolveTargetPositionPnl position_pnl = 2;
+    ScenarioSolveTargetGreek greek = 3;
+  }
+}
+
+message ScenarioSolveTargetOptionPrice {
+  optional double value = 1;
+}
+
+message ScenarioSolveTargetPositionPnl {
+  optional double value = 1;
+  ScenarioPosition position = 2;
+}
+
+message ScenarioSolveTargetGreek {
+  ScenarioSolveGreek greek = 1;
+  optional double value = 2;
+}
+
+enum ScenarioSolveGreek {
+  SCENARIO_SOLVE_GREEK_UNSPECIFIED = 0;
+  SCENARIO_SOLVE_GREEK_DELTA = 1;
+  SCENARIO_SOLVE_GREEK_GAMMA = 2;
+  SCENARIO_SOLVE_GREEK_THETA = 3;
+  SCENARIO_SOLVE_GREEK_VEGA = 4;
+  SCENARIO_SOLVE_GREEK_RHO = 5;
+  SCENARIO_SOLVE_GREEK_VANNA = 6;
+  SCENARIO_SOLVE_GREEK_VOLGA = 7;
+  SCENARIO_SOLVE_GREEK_CHARM = 8;
+  SCENARIO_SOLVE_GREEK_VETA = 9;
+  SCENARIO_SOLVE_GREEK_COLOR = 10;
+}
+
+message SolveScenarioResult {
+  ModelIdentity model = 1;
+  ScenarioValuation base = 2;
+  PriceRequest inputs = 3;
+  ScenarioSolveTarget target = 4;
+  ScenarioSolveCoordinate coordinate = 5;
+  ScenarioSolveCoordinateUnit coordinate_unit = 6;
+  string target_unit = 7;
+  double lower = 8;
+  double upper = 9;
+  double coordinate_tolerance = 10;
+  double value_tolerance = 11;
+  ScenarioSolveProfile profile = 12;
+  ScenarioSolveOutcome outcome = 13;
+  repeated ScenarioSolveBoundary boundaries = 14;
+  repeated ScenarioSolveRegion regions = 15;
+  ScenarioSolveCoverage coverage = 16;
+  uint64 price_evaluations = 17;
+  optional PnlBasis pnl_basis = 18;
+  optional double reference_net_value = 19;
+}
+
+message SolveScenarioResponse {
+  ResponseMetadata metadata = 1;
+  SolveScenarioResult result = 2;
+}
+
+// Unary gRPC over the same operations as the HTTP `options` collection.
+// Synchronous batches accept BSM and BS1993 only, up to the account's batch
+// limit.
+service OptionsService {
+  rpc Price(PriceRequest) returns (PriceResponse);
+  rpc BatchPrice(BatchPriceRequest) returns (BatchPriceResponse);
+  rpc ImpliedVolatility(ImpliedVolatilityRequest) returns (ImpliedVolatilityResponse);
+  rpc BatchImpliedVolatility(BatchImpliedVolatilityRequest) returns (BatchImpliedVolatilityResponse);
+  rpc Greeks(GreeksRequest) returns (GreeksResponse);
+  rpc BatchGreeks(BatchGreeksRequest) returns (BatchGreeksResponse);
+  rpc StandardGreeks(StandardGreeksRequest) returns (StandardGreeksResponse);
+  rpc BatchStandardGreeks(BatchStandardGreeksRequest) returns (BatchStandardGreeksResponse);
+  rpc ImpliedGreeks(ImpliedGreeksRequest) returns (ImpliedGreeksResponse);
+  rpc BatchImpliedGreeks(BatchImpliedGreeksRequest) returns (BatchImpliedGreeksResponse);
+  rpc Revalue(RevalueRequest) returns (RevalueResponse);
+  rpc SolveScenario(SolveScenarioRequest) returns (SolveScenarioResponse);
+}
