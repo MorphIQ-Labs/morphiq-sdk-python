@@ -1,16 +1,22 @@
-"""Treat a Kalshi binary threshold ladder as a synthetic digital-option chain.
+"""Treat any binary threshold ladder (Kalshi, Polymarket, CME, OTC) as a digital option chain.
 
-Fits a leave-one-out weighted isotonic CDF with scaled lognormal tails from
-same-expiry `below` quotes, integrates synthetic European puts under an explicit
-zero-rate convention, and sends those puts to the MorphIQ API for implied
-volatility and unit-notional Greeks (`options.batch_implied_greeks`).
+Accepts same-expiry `below` or `above` binary threshold quotes priced in $0–$1,
+auto-normalizes `above` quotes via complement bounds (`below_bid = 1 - above_ask`,
+`below_ask = 1 - above_bid`), fits a leave-one-out weighted isotonic CDF with
+scaled lognormal tails, integrates zero-rate synthetic European puts, and solves
+implied volatility + unit-notional Greeks via the live MorphIQ API
+(`POST /v1/options:batch-implied-greeks`).
 
-Default input is an illustrative synthetic threshold ladder (not market data).
-Pass `--snapshot <path>` to analyze a Kalshi snapshot JSON capture.
-Default API behavior quotes planned chunks without executing; pass `--execute`
-to run `client.options.implied_greeks_workflow(...)`. Descriptive surface
-diagnostic only — ignores fees, queue priority, fill probability, and capital
-costs, and is not investment advice.
+Includes explicit normalizer helpers (`normalize_kalshi_markets` and
+`normalize_polymarket_markets`) showing how raw venue payloads map into the
+canonical threshold-ladder contract.
+
+Default input is an illustrative synthetic ladder (not market data). Pass
+`--snapshot <path>` to analyze any normalized binary ladder JSON. Default API
+behavior quotes planned chunks without executing; pass `--execute` to run
+`client.options.implied_greeks_workflow(...)`. Descriptive surface diagnostic
+only — ignores fees, queue priority, fill probability, and capital costs, and is
+not investment advice.
 """
 
 from __future__ import annotations
@@ -46,16 +52,17 @@ MIN_TRAINING_POINTS = 3
 _STD_NORMAL = NormalDist()
 
 # Illustrative synthetic threshold ladder (invented quotes, not market data).
-# Includes one mild raw monotonicity inversion around 5990/6000 to demonstrate
+# Includes one mild raw monotonicity inversion around 5990/5995 to demonstrate
 # weighted isotonic pooling (PAVA).
 SYNTHETIC_SNAPSHOT: dict[str, Any] = {
     "schema_version": "1",
     "captured_at": "2027-02-01T15:00:00Z",
     "default_focal_ticker": "SYNTH-BELOW-6000",
     "event": {
+        "venue": "synthetic",
         "event_ticker": "SYNTH-INDEX-27FEB01",
         "series_ticker": "SYNTH",
-        "title": "Illustrative synthetic index threshold ladder (not market data)",
+        "title": "Illustrative synthetic binary threshold ladder (not market data)",
         "underlying": "Synthetic Index",
         "settlement_time": "2027-02-01T21:00:00Z",
         "settlement_source": "Illustrative synthetic fixture",
@@ -165,6 +172,138 @@ SYNTHETIC_SNAPSHOT: dict[str, Any] = {
 }
 
 
+def _format_fixed(value: float | str, digits: int = 4) -> str:
+    if isinstance(value, str):
+        return value.strip()
+    return f"{float(value):.{digits}f}"
+
+
+def normalize_kalshi_markets(
+    raw_markets: list[dict[str, Any]],
+    *,
+    event_ticker: str,
+    series_ticker: str,
+    title: str,
+    underlying: str,
+    captured_at: str,
+    settlement_time: str,
+    settlement_source: str,
+    default_focal_ticker: str | None = None,
+) -> dict[str, Any]:
+    """Normalize raw Kalshi Trade API v2 `markets` records into a canonical ladder.
+
+    Kalshi's raw API returns `strike_type` (`greater` / `less` / `between`),
+    `floor_strike` / `cap_strike`, and `yes_bid_dollars` / `yes_ask_dollars`.
+    Range (`between`) contracts are excluded; `greater` contracts map to
+    `kind="above"` and `less` contracts map to `kind="below"`.
+    """
+    normalized: list[dict[str, Any]] = []
+    for raw in raw_markets:
+        strike_type = str(raw.get("strike_type", "")).strip().lower()
+        if strike_type == "greater" and raw.get("floor_strike") is not None:
+            kind = "above"
+            strike = str(raw["floor_strike"]).strip()
+        elif strike_type == "less" and raw.get("cap_strike") is not None:
+            kind = "below"
+            strike = str(raw["cap_strike"]).strip()
+        else:
+            continue
+        record: dict[str, Any] = {
+            "ticker": str(raw["ticker"]).strip(),
+            "title": str(raw.get("title") or raw["ticker"]).strip(),
+            "kind": kind,
+            "strike": strike,
+            "yes_bid_dollars": _format_fixed(raw["yes_bid_dollars"]),
+            "yes_ask_dollars": _format_fixed(raw["yes_ask_dollars"]),
+        }
+        if raw.get("volume_fp") is not None:
+            record["volume_fp"] = str(raw["volume_fp"]).strip()
+        if raw.get("open_interest_fp") is not None:
+            record["open_interest_fp"] = str(raw["open_interest_fp"]).strip()
+        normalized.append(record)
+
+    normalized.sort(key=lambda m: float(m["strike"]))
+    if not normalized:
+        raise ValueError("no threshold (`greater` or `less`) Kalshi markets found")
+
+    focal = default_focal_ticker or normalized[len(normalized) // 2]["ticker"]
+    return {
+        "schema_version": "1",
+        "captured_at": captured_at,
+        "default_focal_ticker": focal,
+        "event": {
+            "venue": "kalshi",
+            "event_ticker": event_ticker,
+            "series_ticker": series_ticker,
+            "title": title,
+            "underlying": underlying,
+            "settlement_time": settlement_time,
+            "settlement_source": settlement_source,
+        },
+        "markets": normalized,
+    }
+
+
+def normalize_polymarket_markets(
+    raw_markets: list[dict[str, Any]],
+    *,
+    event_slug: str,
+    series_slug: str,
+    title: str,
+    underlying: str,
+    captured_at: str,
+    settlement_time: str,
+    settlement_source: str,
+    default_focal_ticker: str | None = None,
+) -> dict[str, Any]:
+    """Normalize Polymarket Gamma/CLOB binary threshold quotes into a canonical ladder.
+
+    Each input record supplies `slug` (or `id`), `question`, `strike`, `kind`
+    (`"above"` or `"below"`), `bestBid`, `bestAsk`, and optional `volume` /
+    `liquidity` fields priced in USDC per $1 binary outcome token.
+    """
+    normalized: list[dict[str, Any]] = []
+    for raw in raw_markets:
+        kind = str(raw.get("kind", "above")).strip().lower()
+        if kind not in ("above", "below"):
+            continue
+        ticker = str(raw.get("slug") or raw["id"]).strip()
+        record: dict[str, Any] = {
+            "ticker": ticker,
+            "title": str(raw.get("question") or ticker).strip(),
+            "kind": kind,
+            "strike": str(raw["strike"]).strip(),
+            "yes_bid_dollars": _format_fixed(raw["bestBid"]),
+            "yes_ask_dollars": _format_fixed(raw["bestAsk"]),
+        }
+        if raw.get("volume") is not None:
+            record["volume_fp"] = _format_fixed(raw["volume"], digits=2)
+        if raw.get("liquidity") is not None:
+            record["open_interest_fp"] = _format_fixed(raw["liquidity"], digits=2)
+        normalized.append(record)
+
+    normalized.sort(key=lambda m: float(m["strike"]))
+    if not normalized:
+        raise ValueError("no threshold (`above` or `below`) Polymarket markets found")
+
+    focal = default_focal_ticker or normalized[len(normalized) // 2]["ticker"]
+    return {
+        "schema_version": "1",
+        "captured_at": captured_at,
+        "default_focal_ticker": focal,
+        "event": {
+            "venue": "polymarket",
+            "event_ticker": event_slug,
+            "series_ticker": series_slug,
+            "title": title,
+            "underlying": underlying,
+            "settlement_time": settlement_time,
+            "settlement_source": settlement_source,
+        },
+        "markets": normalized,
+    }
+
+
 @dataclass(frozen=True)
 class ParsedMarket:
     ticker: str
@@ -174,6 +313,7 @@ class ParsedMarket:
     ask: float
     mid: float
     weight: float
+    original_kind: str
 
 
 @dataclass(frozen=True)
@@ -300,6 +440,7 @@ class EmpiricalCdf:
 
 @dataclass(frozen=True)
 class LocalSurfaceFit:
+    venue: str | None
     event_ticker: str
     event_title: str
     underlying: str
@@ -311,6 +452,7 @@ class LocalSurfaceFit:
     edge_cents: float
     signal: str
     monotonicity_violations: int
+    normalized_above_count: int
     empirical_cdf: EmpiricalCdf
     markets: tuple[ParsedMarket, ...]
     synthetic_put_prices: tuple[tuple[float, float], ...]
@@ -422,15 +564,16 @@ def fit_lognormal_tail(
     return LognormalTailFit(log_location, total_vol, tail_forward, ann_vol, r_squared)
 
 
-def fit_kalshi_surface(
+def fit_binary_surface(
     snapshot: dict[str, Any], *, focal_ticker: str | None = None
 ) -> LocalSurfaceFit:
-    """Validate a Kalshi threshold ladder and fit the leave-one-out CDF + puts."""
+    """Validate a binary threshold ladder (`below` or `above`) and fit the CDF + puts."""
     version = str(snapshot.get("schema_version", "")).strip()
     if version != "1":
         raise ValueError(f"unsupported schema_version: {version!r}")
 
     event = snapshot["event"]
+    venue = str(event["venue"]).strip() if event.get("venue") else None
     captured_at = _parse_rfc3339("captured_at", snapshot["captured_at"])
     settlement_time = _parse_rfc3339("event.settlement_time", event["settlement_time"])
     duration_seconds = (settlement_time - captured_at).total_seconds()
@@ -440,20 +583,31 @@ def fit_kalshi_surface(
 
     parsed: list[ParsedMarket] = []
     seen_tickers: set[str] = set()
+    normalized_above_count = 0
     for raw in snapshot["markets"]:
         ticker = str(raw["ticker"]).strip()
         if not ticker or ticker in seen_tickers:
             raise ValueError(f"missing or duplicate ticker: {ticker!r}")
         seen_tickers.add(ticker)
-        if raw.get("kind") != "below":
-            raise ValueError(f"market {ticker!r} must have kind='below'")
+        kind = str(raw.get("kind", "")).strip().lower()
+        if kind not in ("below", "above"):
+            raise ValueError(f"market {ticker!r} must have kind='below' or kind='above'")
         strike = _parse_decimal(f"markets[{ticker}].strike", raw["strike"])
         if strike <= 0.0:
             raise ValueError(f"markets[{ticker}].strike must be positive")
-        bid = _parse_probability(f"markets[{ticker}].yes_bid_dollars", raw["yes_bid_dollars"])
-        ask = _parse_probability(f"markets[{ticker}].yes_ask_dollars", raw["yes_ask_dollars"])
-        if bid > ask:
-            raise ValueError(f"market {ticker!r} has crossed YES quotes ({bid} > {ask})")
+        raw_bid = _parse_probability(f"markets[{ticker}].yes_bid_dollars", raw["yes_bid_dollars"])
+        raw_ask = _parse_probability(f"markets[{ticker}].yes_ask_dollars", raw["yes_ask_dollars"])
+        if raw_bid > raw_ask:
+            raise ValueError(f"market {ticker!r} has crossed YES quotes ({raw_bid} > {raw_ask})")
+
+        if kind == "above":
+            normalized_above_count += 1
+            bid = max(0.0, min(1.0, 1.0 - raw_ask))
+            ask = max(0.0, min(1.0, 1.0 - raw_bid))
+        else:
+            bid = raw_bid
+            ask = raw_ask
+
         volume = (
             _parse_decimal(f"markets[{ticker}].volume_fp", raw["volume_fp"])
             if raw.get("volume_fp") is not None
@@ -475,6 +629,7 @@ def fit_kalshi_surface(
                 ask=ask,
                 mid=0.5 * (bid + ask),
                 weight=weight,
+                original_kind=kind,
             )
         )
 
@@ -524,12 +679,20 @@ def fit_kalshi_surface(
         ),
         "Descriptive consistency diagnostic only; ignores fees, queue position, and fill risk.",
     ]
+    if normalized_above_count > 0:
+        diagnostics.insert(
+            1,
+            f"Normalized {normalized_above_count} above-threshold contract(s) to "
+            "P(underlying < strike) via complement quotes (below_bid = 1 - above_ask, "
+            "below_ask = 1 - above_bid).",
+        )
     if focal.strike < training[0].strike or focal.strike > training[-1].strike:
         diagnostics.append(
             "Focal strike lies outside the leave-one-out strike range (tail extrapolation)."
         )
 
     return LocalSurfaceFit(
+        venue=venue,
         event_ticker=str(event["event_ticker"]),
         event_title=str(event["title"]),
         underlying=str(event["underlying"]),
@@ -541,6 +704,7 @@ def fit_kalshi_surface(
         edge_cents=edge_cents,
         signal=signal,
         monotonicity_violations=violations,
+        normalized_above_count=normalized_above_count,
         empirical_cdf=empirical_cdf,
         markets=tuple(parsed),
         synthetic_put_prices=synthetic_puts,
@@ -575,7 +739,8 @@ def build_implied_greeks_requests(fit: LocalSurfaceFit) -> list[OptionsImpliedGr
 
 
 def print_local_summary(fit: LocalSurfaceFit) -> None:
-    print(f"Event: {fit.event_ticker} — {fit.event_title}")
+    venue_tag = f" [{fit.venue}]" if fit.venue else ""
+    print(f"Event{venue_tag}: {fit.event_ticker} — {fit.event_title}")
     print(f"Underlying: {fit.underlying}")
     print(f"Captured: {fit.captured_at} | Settlement: {fit.settlement_time}")
     print(f"Time to expiry: {fit.time_to_expiry_years * 365.25 * 24.0:.2f} hours")
@@ -585,7 +750,7 @@ def print_local_summary(fit: LocalSurfaceFit) -> None:
         f"(R^2={fit.empirical_cdf.tail.r_squared:.4f})"
     )
     print(
-        f"Focal {fit.focal.ticker} (K={fit.focal.strike:g}): "
+        f"Focal {fit.focal.ticker} (K={fit.focal.strike:g}, below-normalized): "
         f"bid={100.0 * fit.focal.bid:.1f}c ask={100.0 * fit.focal.ask:.1f}c "
         f"mid={100.0 * fit.focal.mid:.1f}c | "
         f"LOO fit={100.0 * fit.fitted_focal_probability:.2f}% | "
@@ -701,7 +866,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--snapshot",
         type=Path,
-        help="Optional path to a Kalshi threshold-ladder JSON capture (defaults to synthetic).",
+        help="Optional path to a normalized binary threshold-ladder JSON (defaults to synthetic).",
     )
     parser.add_argument(
         "--focal-ticker",
@@ -735,7 +900,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Using built-in illustrative synthetic ladder (not market data).")
         snapshot = SYNTHETIC_SNAPSHOT
 
-    fit = fit_kalshi_surface(snapshot, focal_ticker=args.focal_ticker)
+    fit = fit_binary_surface(snapshot, focal_ticker=args.focal_ticker)
     print_local_summary(fit)
     if args.local_only:
         print("\nstrike      synthetic_put_price   fitted_cdf")
