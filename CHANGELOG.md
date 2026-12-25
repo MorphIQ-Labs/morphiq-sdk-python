@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.4](https://github.com/MorphIQ-Labs/morphiq-sdk-python/compare/v0.3.3...v0.3.4) (2026-12-25)
+
+
+### Features
+
+* **grpc:** add optional unary gRPC transport, examples and tests ([#73](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/73)) ([7e01f53](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/7e01f537c7b6428f56cf994a779336755d1af0e0))
+* **models:** accept 500-item batches and sync API v1.4.0 contract ([#66](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/66)) ([4b856e1](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/4b856e1c16145f93a30ede6ea792cbb076c861ab))
+
+
+### Documentation
+
+* add morphiqlabs.com package URLs and README links ([#72](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/72)) ([1a3c08a](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/1a3c08a43363008db14b4a8c5e710d91f18431e0))
+* **sdk:** add a first option analysis workflow ([#70](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/70)) ([492c432](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/492c432a778c1d402119cbb7c654f3a480b6f54b))
+* **sdk:** download the first-analysis script from main ([#71](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/71)) ([ced09d0](https://github.com/MorphIQ-Labs/morphiq-sdk-python/commit/ced09d090808970eb9d9eff0cfe349b748e98815))
+
 ## [0.3.3](https://github.com/MorphIQ-Labs/morphiq-sdk-python/compare/v0.3.2...v0.3.3) (2026-12-05)
 
 
