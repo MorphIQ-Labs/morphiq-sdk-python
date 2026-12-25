@@ -1,10 +1,10 @@
 {
   "repository": "https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api",
-  "source_commit": "bc9cee9540e7b1ac4234138ffd5652c94f7f3ae1",
+  "source_commit": "b560d3adc83cb89ba4d8d9f5a727c9da523761db",
   "source_path": "services/api/openapi.json",
-  "contract_version": "0.1.0",
-  "sha256": "4c13e31f1ba283a2109d6656d5fd4e25e5c55783f86a3f3f9416c76fb1a5553c",
-  "import_method": "Copied byte-for-byte from reviewed API v0.10.4 release source bc9cee9540e7b1ac4234138ffd5652c94f7f3ae1. The production API and developer-site OpenAPI match these bytes (2026-12-05). Changes since the prior snapshot are operation descriptions only; schemas and routes are unchanged. The beta contract remains 0.1.0; recorded fixture identities are unchanged.",
+  "contract_version": "1.2.0",
+  "sha256": "4a335e46aecb1f91e5224b23b50b79a2f1f95ea147f0ad2051387a668c6954af",
+  "import_method": "Copied byte-for-byte from reviewed API v1.4.0 release source b560d3adc83cb89ba4d8d9f5a727c9da523761db. The production API (https://api.morphiqlabs.com/openapi.json) matches these bytes (2026-12-24). Changes since v0.10.4: batch maxItems raised from 100 to 500, optional RateCard.mcp_cu_per_unit added, and contract version bumped to 1.2.0. Recorded fixture identities are unchanged.",
   "covered_operations": [
     "POST /v1/options:price",
     "POST /v1/options:batch-price",
@@ -33,7 +33,7 @@
     "note": "Existing synthetic pricing fixtures retain their recorded API v0.10.0 identity; their responses are validated against the current contract separately."
   },
   "protobuf": {
-    "source_commit": "605c0da8",
+    "source_commit": "b560d3adc83cb89ba4d8d9f5a727c9da523761db",
     "source_path": "services/api/proto/morphiq/api/v1",
     "descriptor_path": "src/morphiq_sdk/_grpc_descriptor.bin",
     "descriptor_sha256": "3bd8a58c3c95acbc7a68c5650c6303292b54bae7014ad9eb3fcd7e8bfb3e898a",

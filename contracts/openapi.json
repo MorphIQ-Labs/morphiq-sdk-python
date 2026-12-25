@@ -870,11 +870,11 @@
         "description": "The served HTTP contract: its version label and exact document digest.",
         "properties": {
           "sha256": {
-            "description": "SHA-256 of the served HTTP contract document (`GET /openapi.json`),\n64 lowercase hexadecimal digits. Identifies the exact contract revision.",
+            "description": "SHA-256 of the served contract document (`GET /openapi.json`), 64\nlowercase hexadecimal digits: the exact contract revision.",
             "type": "string"
           },
           "version": {
-            "description": "API contract version label (`0.1.0` throughout the beta).",
+            "description": "API contract version label.",
             "type": "string"
           }
         },
@@ -886,7 +886,7 @@
       },
       "DividendEvent": {
         "additionalProperties": false,
-        "description": "One discrete cash dividend.\n\nTime is a year fraction on the same basis as `time_to_expiry_years`, not a\ncalendar date. The contract carries no calendar, day-count convention or\ntimezone, and introducing one here to express a dividend date would add a\nbasis the rest of the contract does not have and cannot validate. The\nengine's own `DividendEvent` is `ex_time_years` for the same reason.",
+        "description": "One discrete cash dividend. Time is a year fraction on the same basis as\n`time_to_expiry_years`, not a calendar date.",
         "properties": {
           "cash_amount": {
             "description": "Cash amount per share, in the same currency as spot and strike. Must be\npositive.",
@@ -990,7 +990,7 @@
         "type": "object"
       },
       "Greeks": {
-        "description": "Available Greeks on the contract's stated bases; absent values are explained by `unavailable`.\n\nTime derivatives are **per year**. The engine reports them per calendar\nday, which embeds a 365-day calendar; the contract carries no calendar,\nso the service scales by the engine's own day count at this boundary and\nthe caller applies whichever convention it holds. Vega is raw `dV/dσ` per\nunit volatility, not per point. Nothing else is rescaled.",
+        "description": "Available Greeks on the contract's stated bases; absent values are explained by `unavailable`.\n\nTime derivatives are **per year**: the engine's per-calendar-day values\nscaled by its own 365-day count; apply your own convention. Vega is raw\n`dV/dσ` per unit volatility, not per point. Nothing else is rescaled.",
         "properties": {
           "charm": {
             "description": "`d²V/(dS dt)`, **per year**.",
@@ -1132,7 +1132,7 @@
             "$ref": "#/components/schemas/ResidualBasis"
           },
           "used_fallback": {
-            "description": "Whether the solve left its primary path.\n\nNot a quality signal on its own: an American solve inverts by bisection\nand reports `true` for every live solve, while a Bachelier solve reports\n`false` because bisection is its canonical solver rather than a degraded\nfallback.",
+            "description": "Whether the solve left its primary path. Not a quality signal on its\nown: an American solve inverts by bisection and reports `true` for every\nlive solve.",
             "type": "boolean"
           }
         },
@@ -1326,8 +1326,7 @@
         "description": "Model selection for a request: a selector from `GET /v1/models`, or `auto`.",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/PricingModel",
-            "description": "A model selector from `GET /v1/models`, or `auto`: European options\nuse analytic BSM; American options use BS1993, or the cash-dividend\nfinite-difference model when `market.dividends` is nonempty."
+            "$ref": "#/components/schemas/PricingModel"
           },
           "version": {
             "description": "Optional algorithm pin, for example `qd_fixed_point/1`. Omit to use the\ncurrent version.",
@@ -1386,7 +1385,7 @@
       },
       "Option": {
         "additionalProperties": false,
-        "description": "The option's contract terms (ADR 0011). Market state and the model are\nseparate objects, so scenarios and books change one without restating the\nothers.",
+        "description": "The option's contract terms.",
         "properties": {
           "exercise_style": {
             "$ref": "#/components/schemas/ExerciseStyle",
@@ -1494,11 +1493,11 @@
         "description": "Ordered request envelope; runtime applies the pinned plan limit.",
         "properties": {
           "items": {
-            "description": "One to 100 contracts; a lower account limit still applies.",
+            "description": "One to 500 contracts; a lower account limit still applies.",
             "items": {
               "$ref": "#/components/schemas/OptionsGreeksRequest"
             },
-            "maxItems": 100,
+            "maxItems": 500,
             "minItems": 1,
             "type": "array"
           }
@@ -1597,11 +1596,11 @@
         "description": "Ordered request envelope; runtime applies the pinned plan limit.",
         "properties": {
           "items": {
-            "description": "One to 100 contracts; a lower account limit still applies.",
+            "description": "One to 500 contracts; a lower account limit still applies.",
             "items": {
               "$ref": "#/components/schemas/OptionsImpliedGreeksRequest"
             },
-            "maxItems": 100,
+            "maxItems": 500,
             "minItems": 1,
             "type": "array"
           }
@@ -1700,11 +1699,11 @@
         "description": "Ordered request envelope; runtime applies the pinned plan limit.",
         "properties": {
           "items": {
-            "description": "One to 100 contracts; a lower account limit still applies.",
+            "description": "One to 500 contracts; a lower account limit still applies.",
             "items": {
               "$ref": "#/components/schemas/OptionsImpliedVolatilityRequest"
             },
-            "maxItems": 100,
+            "maxItems": 500,
             "minItems": 1,
             "type": "array"
           }
@@ -1804,11 +1803,11 @@
         "description": "An ordered batch of option-pricing requests.",
         "properties": {
           "items": {
-            "description": "One to 100 contracts; a lower account limit still applies.",
+            "description": "One to 500 contracts; a lower account limit still applies.",
             "items": {
               "$ref": "#/components/schemas/OptionsPriceRequest"
             },
-            "maxItems": 100,
+            "maxItems": 500,
             "minItems": 1,
             "type": "array"
           }
@@ -1907,11 +1906,11 @@
         "description": "Ordered request envelope; runtime applies the pinned plan limit.",
         "properties": {
           "items": {
-            "description": "One to 100 contracts; a lower account limit still applies.",
+            "description": "One to 500 contracts; a lower account limit still applies.",
             "items": {
               "$ref": "#/components/schemas/OptionsStandardGreeksRequest"
             },
-            "maxItems": 100,
+            "maxItems": 500,
             "minItems": 1,
             "type": "array"
           }
@@ -2493,7 +2492,7 @@
         "type": "object"
       },
       "PricingModel": {
-        "description": "A selector listed by GET /v1/models, or auto. Auto selects BSM for European exercise, BS1993 for American exercise without cash dividends, and black_scholes_merton_fd for American exercise with a nonempty cash-dividend list. Results report the resolved selector in `model.id`.",
+        "description": "A selector from `GET /v1/models`, or `auto`: BSM for European exercise, BS1993 for American, and black_scholes_merton_fd for American with a nonempty cash-dividend list. Results report the resolved selector in `model.id`.",
         "enum": [
           "auto",
           "black_scholes_merton",
@@ -2504,7 +2503,7 @@
         "type": "string"
       },
       "Problem": {
-        "description": "RFC 9457 problem details with MorphIQ extension members. The body of every\nHTTP error, and the shape of every failed item and unavailable Greek inside\na successful response, so one parser handles all of them.",
+        "description": "RFC 9457 problem details with MorphIQ extension members: every HTTP error\nbody, and every failed item and unavailable Greek in a successful response.",
         "properties": {
           "code": {
             "description": "Stable machine-readable problem code; match on this, not on `title` or `detail`.",
@@ -2745,6 +2744,12 @@
           },
           "fixed_request_cu": {
             "description": "Fixed CU fee per request.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mcp_cu_per_unit": {
+            "description": "CU added to every rate's `cu_per_unit` when the request is made over MCP.\nAbsent when MCP requests are charged the same rates as HTTP.",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
@@ -4177,7 +4182,7 @@
         "type": "string"
       },
       "ResidualBasis": {
-        "description": "The basis a solved residual is expressed in.\n\nThe residual is not one quantity. European and Black paths report a\nforward-normalised price residual comparable against the engine's\nconvergence threshold; American models report a\nraw option-price residual. Publishing the number without its basis would\ninvite exactly the cross-model comparison it does not support, so the basis\ntravels with it and a client that ignores this field cannot silently get it\nwrong.",
+        "description": "The basis a solved residual is expressed in: European and Black paths\nreport a forward-normalised price residual, comparable with the engine's\nconvergence threshold; American models report a raw option-price residual.",
         "enum": [
           "forward_normalised_price",
           "option_price"
@@ -4185,7 +4190,7 @@
         "type": "string"
       },
       "ResolvedPricingModel": {
-        "description": "Pricing algorithm selected after resolving an input request.\n\nUnlike [`PricingModel`], this output-only type cannot represent `auto`.",
+        "description": "Pricing algorithm selected after resolving an input request; never `auto`.",
         "enum": [
           "black_scholes_merton",
           "bjerksund_stensland_1993",
@@ -4207,7 +4212,7 @@
             "$ref": "#/components/schemas/ContractIdentity"
           },
           "engines": {
-            "description": "Engines selected for this operation, including their released Git revisions.\nDoes not assert execution on pre-execution failures. Absent when no\nnumerical engine was selected: rate-card utilities, regime errors and\nrouter refusals.",
+            "description": "Engines selected for this operation, with their released Git revisions;\nalso listed on pre-execution failures, so not proof of execution. Absent\nwhen none was selected: rate-card utilities, regime errors and router\nrefusals.",
             "items": {
               "$ref": "#/components/schemas/EngineIdentity"
             },
@@ -4876,7 +4881,7 @@
         "type": "object"
       },
       "SolveTrialContext": {
-        "description": "Where a target solve stopped. `code` keeps the pricing method's refusal at\nthat level; `field` names the book position at fault when there is one; the\ncharge, if any, is in `metadata`.",
+        "description": "Where a target solve stopped. `code` is the pricing method's refusal at that\nlevel, `field` the book position at fault if any; any charge is in `metadata`.",
         "properties": {
           "coordinate": {
             "$ref": "#/components/schemas/ScenarioSolveCoordinate",
@@ -4915,7 +4920,7 @@
         "type": "string"
       },
       "StandardGreeks": {
-        "description": "Available Greeks on the contract's stated bases; absent values are explained by `unavailable`.\n\nTime derivatives are **per year**. The engine reports them per calendar\nday, which embeds a 365-day calendar; the contract carries no calendar,\nso the service scales by the engine's own day count at this boundary and\nthe caller applies whichever convention it holds. Vega is raw `dV/dσ` per\nunit volatility, not per point. Nothing else is rescaled.",
+        "description": "Available Greeks on the contract's stated bases; absent values are explained by `unavailable`.\n\nTime derivatives are **per year**: the engine's per-calendar-day values\nscaled by its own 365-day count; apply your own convention. Vega is raw\n`dV/dσ` per unit volatility, not per point. Nothing else is rescaled.",
         "properties": {
           "delta": {
             "description": "`dV/dS`.",
@@ -5147,7 +5152,7 @@
   "info": {
     "description": "Native HTTP API for MorphIQ Labs pricing, risk and regime analysis",
     "title": "MorphIQ API",
-    "version": "0.1.0"
+    "version": "1.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6243,7 +6248,7 @@
     },
     "/v1/options:batch-greeks": {
       "post": {
-        "description": "Synchronous BSM/BS1993 batches only; at most 100 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
+        "description": "Synchronous BSM/BS1993 batches only; at most 500 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
         "operationId": "optionsBatchGreeks",
         "parameters": [
           {
@@ -6565,7 +6570,7 @@
             }
           }
         },
-        "summary": "Price and all ten Greeks for up to 100 options",
+        "summary": "Price and all ten Greeks for up to 500 options",
         "tags": [
           "options"
         ]
@@ -6573,7 +6578,7 @@
     },
     "/v1/options:batch-implied-greeks": {
       "post": {
-        "description": "Synchronous BSM/BS1993 batches only; at most 100 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
+        "description": "Synchronous BSM/BS1993 batches only; at most 500 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
         "operationId": "optionsBatchImpliedGreeks",
         "parameters": [
           {
@@ -6895,7 +6900,7 @@
             }
           }
         },
-        "summary": "Implied volatility, price and all ten Greeks for up to 100 options",
+        "summary": "Implied volatility, price and all ten Greeks for up to 500 options",
         "tags": [
           "options"
         ]
@@ -6903,7 +6908,7 @@
     },
     "/v1/options:batch-implied-volatility": {
       "post": {
-        "description": "Synchronous BSM/BS1993 batches only; at most 100 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
+        "description": "Synchronous BSM/BS1993 batches only; at most 500 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
         "operationId": "optionsBatchImpliedVolatility",
         "parameters": [
           {
@@ -7225,7 +7230,7 @@
             }
           }
         },
-        "summary": "Solve implied volatility for up to 100 options",
+        "summary": "Solve implied volatility for up to 500 options",
         "tags": [
           "options"
         ]
@@ -7233,7 +7238,7 @@
     },
     "/v1/options:batch-price": {
       "post": {
-        "description": "Synchronous BSM/BS1993 batches only; at most 100 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
+        "description": "Synchronous BSM/BS1993 batches only; at most 500 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
         "operationId": "optionsBatchPrice",
         "parameters": [
           {
@@ -7555,7 +7560,7 @@
             }
           }
         },
-        "summary": "Price up to 100 options",
+        "summary": "Price up to 500 options",
         "tags": [
           "options"
         ]
@@ -7563,7 +7568,7 @@
     },
     "/v1/options:batch-standard-greeks": {
       "post": {
-        "description": "Synchronous BSM/BS1993 batches only; at most 100 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
+        "description": "Synchronous BSM/BS1993 batches only; at most 500 contracts or the lower account limit. Any QdFp or cash-dividend item rejects the whole batch before reservation or execution. Results preserve input order; the charge sums per-contract CUs.",
         "operationId": "optionsBatchStandardGreeks",
         "parameters": [
           {
@@ -7885,7 +7890,7 @@
             }
           }
         },
-        "summary": "Price and the five standard Greeks for up to 100 options",
+        "summary": "Price and the five standard Greeks for up to 500 options",
         "tags": [
           "options"
         ]

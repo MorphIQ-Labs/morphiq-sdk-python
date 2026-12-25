@@ -785,6 +785,7 @@ class RateCard(_Response):
     effective_until: str | None = None
     fixed_request_cu: int = Field(ge=0)
     minimum_charge_cu: int = Field(ge=0)
+    mcp_cu_per_unit: int | None = Field(default=None, ge=0)
     rounding: str
     failure_charging: str
     rates: list[Rate]
