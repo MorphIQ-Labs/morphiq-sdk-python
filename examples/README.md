@@ -65,6 +65,13 @@ algorithm constant and requires an explicit whole-recipe execution budget.
 The [solver coverage recipe](solver_coverage.py) explains price, position-P&L
 and delta targets, all seven coordinates, reported boundaries and unresolved
 cells, with an optional evidence strip rather than an invented function curve.
+The [binary-option surface recipe](binary_option_surface.py) treats any
+same-expiry `below` or `above` binary threshold ladder (Kalshi, Polymarket,
+CME event contracts, or OTC digitals) as a synthetic digital-option chain:
+includes raw Kalshi and Polymarket normalizer helpers, leave-one-out weighted
+isotonic CDF calibration, zero-rate synthetic European put integration, free
+chunked `rate_card.quote` pre-quotation, and explicit `--execute` solving via
+`client.options.implied_greeks_workflow`.
 
 Single pricing, implied-volatility and Greek requests are built from the same parts: an `Option` (type, exercise style,
 strike, time to expiry), a `Market` (spot, rates, optional cash dividends), a
