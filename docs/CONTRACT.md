@@ -1,28 +1,30 @@
 # Contract ownership and handoff
 
-The API repository's services/api/openapi.json remains the reviewed HTTP source.
-This SDK consumes a versioned artifact without owning another schema or installing
-the numerical engines. The SDK is a JSON client; it does not consume the API's
-Protobuf or gRPC contract.
+The API repository's `services/api/openapi.json` remains the reviewed HTTP source,
+and `services/api/proto/morphiq/api/v1/*.proto` is its lockstep Protobuf/gRPC
+counterpart. This SDK consumes those versioned artifacts without owning another
+schema or installing the numerical engines. Core `morphiq-sdk` uses HTTP JSON;
+the optional `morphiq-sdk[grpc]` extra loads the compiled `FileDescriptorSet`
+built from those `.proto` files for unary gRPC across all 19 operations.
 
 [SDK #2](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/2)
 coordinates the producer/import workflow with
 [API #106](https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api/-/work_items/106).
-contracts/openapi.json contains the reviewed snapshot byte-for-byte.
-contracts/provenance.json records its digest, API source commit, contract
-version and covered operations. This snapshot is from deployed API **v0.10.4**,
-release commit `bc9cee9540e7b1ac4234138ffd5652c94f7f3ae1`, SHA-256
-`4c13e31f1ba283a2109d6656d5fd4e25e5c55783f86a3f3f9416c76fb1a5553c`.
-It was copied byte-for-byte from that immutable reviewed source and matches both
-the production API and developer website's OpenAPI, checked 2026-12-05.
-Since the previous snapshot, only four operation descriptions changed: book
-solve quote naming, cash-dividend premium charging, refused scenario points and
-solve-input preflight. Routes, component schemas and operation coverage are unchanged;
-the existing Python models remain applicable. The beta wire contract version remains
-`0.1.0` (**API v1 · Beta**); API and SDK release versions are separate. The SDK
-treats `metadata.contract.version` as an opaque label (production reports
-`0.1.0`; fixtures recorded from an earlier native build report `v1`) and identifies the exact revision by `metadata.contract.sha256`. SDK tests and builds use the offline snapshot without private
-repository or numerical engine access.
+`contracts/openapi.json` and `contracts/proto/morphiq/api/v1/*.proto` contain the
+reviewed snapshots byte-for-byte. `contracts/provenance.json` records their
+digests, API source commit, contract version and covered operations. This
+snapshot is from deployed API **v1.4.0**, release commit
+`b560d3adc83cb89ba4d8d9f5a727c9da523761db`, OpenAPI SHA-256
+`4a335e46aecb1f91e5224b23b50b79a2f1f95ea147f0ad2051387a668c6954af`. It was
+copied byte-for-byte from that immutable reviewed source and matches the live
+production API (`https://api.morphiqlabs.com/openapi.json`), checked 2026-12-24.
+Changes since v0.10.4 raise the structural batch ceiling (`maxItems`) from 100
+to 500, add optional `RateCard.mcp_cu_per_unit`, serve all 19 public operations
+over unary gRPC at parity with HTTP, and advance the wire contract version to
+`1.2.0` (API and SDK release versions remain separate). The SDK treats
+`metadata.contract.version` as an opaque label and identifies the exact revision
+by `metadata.contract.sha256`. SDK tests and builds use the offline snapshots
+without private repository or numerical engine access.
 
 ## Coverage
 

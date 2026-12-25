@@ -164,8 +164,9 @@ _ItemType = TypeVar("_ItemType", bound=_Request)
 
 
 class _BatchRequest(_Request, Generic[_ItemType]):
-    # This is the reviewed wire limit, not an account/plan limit.
-    items: list[_ItemType] = Field(min_length=1, max_length=100)
+    # This is the structural wire ceiling (500 since the paid-plan API), not an account/plan limit:
+    # Free 10, Standard 100 and Pro 500 are applied by the service.
+    items: list[_ItemType] = Field(min_length=1, max_length=500)
 
     def to_wire(self) -> dict[str, Any]:
         validated = type(self).model_validate({"items": self.items})
@@ -784,6 +785,7 @@ class RateCard(_Response):
     effective_until: str | None = None
     fixed_request_cu: int = Field(ge=0)
     minimum_charge_cu: int = Field(ge=0)
+    mcp_cu_per_unit: int | None = Field(default=None, ge=0)
     rounding: str
     failure_charging: str
     rates: list[Rate]

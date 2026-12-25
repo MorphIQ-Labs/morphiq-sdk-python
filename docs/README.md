@@ -2,7 +2,7 @@
 
 This SDK targets the API 0.10.0 contract (**API v1 · Beta**). Coming from SDK
 0.2.1? See the [0.10.0 migration guide](API_0_10_ADOPTION.md). See
-[model capabilities](MODELS.md) for supported operations, 100-item batch limits
+[model capabilities](MODELS.md) for supported operations, 500-item batch ceiling
 and unavailable-Greek semantics.
 
 Start with [API access, installation and your first request](QUICKSTART.md).

@@ -1,7 +1,7 @@
 # Option price and Greeks
 
 See [model capabilities](MODELS.md) for supported operations,
-100-item batch limits and unavailable-Greek semantics.
+500-item batch ceiling and unavailable-Greek semantics.
 
 `client.options.greeks()` (sync and async) calls `options.greeks`,
 `POST /v1/options:greeks`. One request returns the option price and all ten
@@ -98,7 +98,8 @@ return price, delta, gamma, theta, vega and rho from
 match `OptionsGreeksRequest`; `max_cu` is supported. Use
 `OptionsBatchStandardGreeksRequest` with `client.options.batch_standard_greeks()`
 for a single batch, or explicitly chunk with
-`client.options.standard_greeks_workflow(..., chunk_size=100)`. Both clients
+`client.options.standard_greeks_workflow(..., chunk_size=100)` (size chunks to your plan's batch limit: Free 10,
+Standard 100, Pro 500). Both clients
 expose these methods; async client calls use `await` and do not create server jobs.
 
 Run `python examples/standard_greeks.py` or open

@@ -146,8 +146,8 @@ themselves validate changed values.
 ## Batch and regime requests
 
 Every batch envelope takes `items`, a list of the corresponding single request
-type. The reviewed wire schema accepts 1–100 items; service/account limits can be
-lower. Empty/oversized lists and invalid list edits fail locally. The SDK
+type. The wire ceiling is 1–500 items; plan and account limits can be
+lower (Free 10, Standard 100, Pro 500). Empty/oversized lists and invalid list edits fail locally. The SDK
 preserves item order. See [batch construction examples](BATCH.md#constructing-each-batch-type).
 
 `SeriesIdentifyRegimeRequest` takes `prices`, an ordered list of at least 512
