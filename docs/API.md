@@ -17,7 +17,7 @@ these keyword-only arguments:
 | `base_url: str \| None` | Explicit URL, otherwise `MORPHIQ_API_BASE_URL`, otherwise `https://api.morphiqlabs.com`. Use the API root, not an operation path. |
 | `timeout: float \| httpx.Timeout` | `30.0` seconds per connection/read/write/pool wait, not a total request deadline. |
 | `allow_unauthenticated: bool` | `False`. Set `True` only for a controlled open development service; it does not bypass authentication on a protected service. |
-| `protocol: Literal["http", "grpc"]` | `"http"`. Set `"grpc"` (requires `morphiq-sdk[grpc]`) to call all 19 operations over unary gRPC with retries disabled. See [GRPC.md](GRPC.md). |
+| `protocol: Literal["http", "grpc"]` | `"http"`. Set `"grpc"` (requires `morphiq-sdk[grpc]`) to call all 20 operations over unary gRPC with retries disabled. See [GRPC.md](GRPC.md). |
 | `transport` | `None`. Optional `httpx.BaseTransport` for sync or `httpx.AsyncBaseTransport` for async (HTTP only), including controlled test transports. |
 | `grpc_channel` | `None`. Optional `grpc.Channel` or `grpc.aio.Channel` when `protocol="grpc"`. Caller-owned; not closed by `close()` / `aclose()`. |
 
@@ -35,7 +35,7 @@ in Compose. See [credentials and Docker configuration](NOTEBOOKS.md).
 ## Operations by collection
 
 Each client groups its operations by the contract's collections:
-`client.options`, `client.books`, `client.series`, `client.models` and `client.rate_card`. A
+`client.options`, `client.books`, `client.series`, `client.models`, `client.account` and `client.rate_card`. A
 method spells the operation's canonical id: `client.options.batch_price(...)` is
 `options.batch_price`, served at `POST /v1/options:batch-price`. The quote
 endpoint and the model catalog's `operations` list use the same ids;
@@ -47,8 +47,8 @@ and `books.solve_scenario`). The SDK's other conventions are unchanged: typed
 request models, sync/async parity, explicit batches and workflows, and no
 automatic retries.
 
-Each call makes one HTTP request. The async client has the same methods; await
-them. All request/response classes below are exported from `morphiq_sdk`.
+Each call makes one HTTP request or unary gRPC call. Await the same methods
+on the async client. All request/response classes below are exported from `morphiq_sdk`.
 
 | Method | Request type | Response type | Route |
 | --- | --- | --- | --- |
@@ -63,6 +63,7 @@ them. All request/response classes below are exported from `morphiq_sdk`.
 | `options.batch_standard_greeks(request)` | `OptionsBatchStandardGreeksRequest` | `OptionsBatchStandardGreeksResponse` | `POST /v1/options:batch-standard-greeks` |
 | `options.batch_implied_greeks(request)` | `OptionsBatchImpliedGreeksRequest` | `OptionsBatchImpliedGreeksResponse` | `POST /v1/options:batch-implied-greeks` |
 | `series.identify_regime(request)` | `SeriesIdentifyRegimeRequest` | `SeriesIdentifyRegimeResponse` | `POST /v1/series:identify-regime` |
+| `account.get()` | none | `AccountGetResponse` | `GET /v1/account` |
 | `models.list()` | none | `ModelsListResponse` | `GET /v1/models` (public) |
 | `rate_card.get(*, rate_class=None, model=None)` | none | `RateCardGetResponse` | `GET /v1/rate-card` |
 | `rate_card.quote(request)` | any numerical request, including scenarios and books | `RateCardQuoteResponse` | `POST /v1/rate-card:quote` |
@@ -248,6 +249,45 @@ with separate `results` and `requests` DataFrames, execution `state`,
 `reported_charged_cu`, `unknown_charge_count` and `total_charged_cu`.
 The optional `pandas` extra is required only at conversion time. See the
 [table schema, units, missing-value and cost semantics](PANDAS.md).
+
+## Account status and CU usage
+
+`client.account.get()` inspects only the account that owns the configured key.
+The method takes no arguments. The account reader must be enabled on the API.
+A live key can inspect a suspended account or one with zero CU.
+
+```python
+from morphiq_sdk import AsyncMorphIQ
+
+
+async def check_usage():
+    async with AsyncMorphIQ() as client:
+        response = await client.account.get()
+        return response.account.usage, response.metadata.charged_cu
+```
+
+`AccountGetResponse.account` contains an `AccountSummary` with an opaque
+`account_id`, `status`, ledger timestamp `as_of` and `usage`. Every CU counter
+is an exact integer. The zero-CU read has its own receipt in `response.metadata`.
+
+- `settled_cu_all_time` is gross lifetime usage. `credited_cu_all_time` tracks
+  credits separately. Recent activity may still be settling.
+- `unallocated_balance_cu` excludes outstanding grants. A grant can include
+  both available CU and charges awaiting settlement. When `provisional` is
+  true, outstanding grants or settlement losses can still change the totals.
+- Optional `budget` describes scheduled funding. Lifetime counters can span
+  many periods. They cannot tell you how much you used this month.
+- Optional `policy` reports the plan, revision, expiry and configured limits.
+  This observation is separate from the ledger. Check `limit_scope` for
+  instance or fleet limits. Unverified policy is omitted.
+
+Each serving instance allows three reads per account, then refills one
+every ten seconds across all keys and both transports. On `RateLimitError`,
+check `retry_delay()` before another attempt. The SDK never polls or retries.
+Missing or revoked credentials can produce 401. The service returns 503 when
+inspection is unavailable. Keep account responses private.
+
+See the [example](../examples/account.py) and [interactive workspace](../notebooks/cost/account.ipynb).
 
 ## Rate card and model catalog
 

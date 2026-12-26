@@ -151,3 +151,9 @@ def test_model_catalog_fixture_matches_contract():
     _validate("ModelsListResponse", catalog)
     parsed = models.ModelsListResponse.model_validate(catalog)
     assert parsed.model_dump(exclude_unset=True) == catalog
+
+
+def test_account_response_matches_contract(account_response):
+    _validate("AccountGetResponse", account_response)
+    parsed = models.AccountGetResponse.model_validate(account_response)
+    assert parsed.model_dump(exclude_unset=True) == account_response

@@ -18,6 +18,7 @@ import pytest
 from google.protobuf import any_pb2
 
 from morphiq_sdk import (
+    AccountGetResponse,
     APIError,
     AsyncMorphIQ,
     BooksExplainRequest,
@@ -173,7 +174,7 @@ def test_protobuf_provenance_digests_match_checked_in_files():
 def test_grpc_routes_cover_every_covered_operation_and_match_descriptor_pool():
     covered_paths = {op.split(" ", 1)[1].lstrip("/") for op in PROVENANCE["covered_operations"]}
     assert set(_grpc.GRPC_ROUTES) == covered_paths
-    assert len(_grpc.GRPC_ROUTES) == 19
+    assert len(_grpc.GRPC_ROUTES) == 20
 
     pool = _grpc._descriptor_pool()
     for path, route in _grpc.GRPC_ROUTES.items():
@@ -220,7 +221,7 @@ def test_parse_grpc_target_and_timeout_seconds():
 
 
 # ---------------------------------------------------------------------------
-# Fixture transcoding round-trip tests across all 19 operations
+# Fixture transcoding round-trip tests across all 20 operations
 # ---------------------------------------------------------------------------
 
 
@@ -986,3 +987,36 @@ def test_grpc_async_example_quote_only_and_execute(
     assert recorded[2][1]["x-morphiq-max-cu"] == "14"
     assert "Batch Request ID:" in executed.stdout
     assert "async-grpc-secret" not in executed.stdout + executed.stderr
+
+
+@pytest.mark.parametrize("suspended", [False, True])
+def test_account_get_sync_and_async(grpc_server_factory, account_response, suspended):
+    method = "/morphiq.api.v1.AccountService/Get"
+    if suspended:
+        account = account_response["account"]
+        account["status"] = "suspended"
+        account.pop("budget")
+        account.pop("policy")
+        account["usage"] = {k: 0 for k in account["usage"]}
+        account["usage"]["provisional"] = False
+
+    def handler(_request, _context, _metadata):
+        return _grpc.encode_request("AccountServiceGetResponse", account_response)
+
+    url, recorded = grpc_server_factory({method: handler})
+    options = {"api_key": "fixture-key", "base_url": url, "protocol": "grpc"}
+    with MorphIQ(**options) as client:
+        sync = client.account.get()
+
+    async def run():
+        async with AsyncMorphIQ(**options) as client:
+            return await client.account.get()
+
+    for result in (sync, asyncio.run(run())):
+        assert isinstance(result, AccountGetResponse)
+        assert result.model_dump(exclude_none=True) == account_response
+    assert len(recorded) == 2
+    for route, metadata, request in recorded:
+        assert route == method and request == b""
+        assert metadata["authorization"] == "Bearer fixture-key"
+        assert "x-morphiq-max-cu" not in metadata

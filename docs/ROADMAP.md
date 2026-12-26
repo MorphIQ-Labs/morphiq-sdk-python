@@ -11,9 +11,9 @@ optional pandas tables and local pricing/regime analysis workspaces. Issue
 acceptance remains open where publication, integration or broader recipe scope
 has not been demonstrated.
 
-The SDK covers all 19 operations of API 0.10.0, including option scenarios,
-book revaluation, P&L attribution and book scenario solves. Each has sync/async
-methods, quotation support and an explicit-action notebook.
+The SDK covers 20 API v1 operations with sync and async clients. Account
+inspection reads status and CU usage on demand. The 16 numerical operations
+support cost quotations.
 
 See the [2026-10-24 first-release readiness audit](RELEASE_READINESS.md) for exact
 candidate identities, installed-wheel/Docker evidence and remaining gates.

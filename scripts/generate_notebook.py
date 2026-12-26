@@ -76,6 +76,8 @@ def notebook() -> dict[str, Any]:
   constraints and validity contracts.
 - [Standard Greeks](pricing/standard-five.ipynb): price an option and inspect
   delta, gamma, theta, vega and rho.
+- [Account status and usage](cost/account.ipynb) shows funding, lifetime CU counters
+  and any verified plan limits for your key.
 - [Cost quotation](cost/quotation.ipynb): read your rate card, quote a synthetic
   option, and explicitly execute with a maximum CU charge.
 - [Option pricing](pricing/options.ipynb): value European or American calls and puts,
@@ -131,6 +133,7 @@ def notebooks() -> dict[str, dict[str, Any]]:
         "pricing/models.ipynb",
         "pricing/standard-five.ipynb",
         "regime/identification.ipynb",
+        "cost/account.ipynb",
         "cost/quotation.ipynb",
     ):
         content = json.loads((ROOT / "notebooks" / filename).read_text())

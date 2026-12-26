@@ -5,30 +5,26 @@ and `services/api/proto/morphiq/api/v1/*.proto` is its lockstep Protobuf/gRPC
 counterpart. This SDK consumes those versioned artifacts without owning another
 schema or installing the numerical engines. Core `morphiq-sdk` uses HTTP JSON;
 the optional `morphiq-sdk[grpc]` extra loads the compiled `FileDescriptorSet`
-built from those `.proto` files for unary gRPC across all 19 operations.
+built from those `.proto` files for unary gRPC across all 20 operations.
 
 [SDK #2](https://github.com/MorphIQ-Labs/morphiq-sdk-python/issues/2)
 coordinates the producer/import workflow with
 [API #106](https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api/-/work_items/106).
 `contracts/openapi.json` and `contracts/proto/morphiq/api/v1/*.proto` contain the
 reviewed snapshots byte-for-byte. `contracts/provenance.json` records their
-digests, API source commit, contract version and covered operations. This
-snapshot is from deployed API **v1.4.0**, release commit
-`b560d3adc83cb89ba4d8d9f5a727c9da523761db`, OpenAPI SHA-256
-`4a335e46aecb1f91e5224b23b50b79a2f1f95ea147f0ad2051387a668c6954af`. It was
-copied byte-for-byte from that immutable reviewed source and matches the live
-production API (`https://api.morphiqlabs.com/openapi.json`), checked 2026-12-24.
-Changes since v0.10.4 raise the structural batch ceiling (`maxItems`) from 100
-to 500, add optional `RateCard.mcp_cu_per_unit`, serve all 19 public operations
-over unary gRPC at parity with HTTP, and advance the wire contract version to
-`1.2.0` (API and SDK release versions remain separate). The SDK treats
-`metadata.contract.version` as an opaque label and identifies the exact revision
+digests, API source commit, contract version and covered operations. The snapshot
+comes from [API !401](https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api/-/merge_requests/401)
+at merge commit `742d0ba01bf87a03bb5caf49a22bcd99c373867e`. It adds
+`GET /v1/account` and `AccountService/Get`. Production activation is separate.
+Rebuild the packaged descriptor from the repository root with
+`buf build contracts/proto -o src/morphiq_sdk/_grpc_descriptor.bin`.
+The SDK treats `metadata.contract.version` as an opaque label and identifies the exact revision
 by `metadata.contract.sha256`. SDK tests and builds use the offline snapshots
 without private repository or numerical engine access.
 
 ## Coverage
 
-The SDK covers 19 operations, each spelled by its canonical `collection.method`
+The SDK covers 20 operations, each spelled by its canonical `collection.method`
 id:
 
 | Operation id | Route | SDK method |
@@ -44,6 +40,7 @@ id:
 | `options.implied_greeks` | `POST /v1/options:implied-greeks` | `client.options.implied_greeks` |
 | `options.batch_implied_greeks` | `POST /v1/options:batch-implied-greeks` | `client.options.batch_implied_greeks` |
 | `series.identify_regime` | `POST /v1/series:identify-regime` | `client.series.identify_regime` |
+| `account.get` | `GET /v1/account` | `client.account.get` |
 | `models.list` | `GET /v1/models` | `client.models.list` |
 | `rate_card.get` | `GET /v1/rate-card` | `client.rate_card.get` |
 | `rate_card.quote` | `POST /v1/rate-card:quote` | `client.rate_card.quote` |
@@ -111,6 +108,10 @@ prediction. They cover the three head statuses, ordered scores, input and timing
 facts, model provenance and service errors. Optional controlled-service
 integration checks SDK results against native JSON; it does not expect synthetic
 fixture scores.
+
+Account tests use a synthetic summary checked against the pinned OpenAPI
+contract. They exercise HTTP and unary gRPC, exact unsigned 64-bit CU counters,
+optional plan and budget fields, suspended accounts and rate refusals.
 
 An open-admission service has no signed policy publication, so it refuses the
 rate-card utilities with `policy_unavailable`. Rate-card and quote tests use

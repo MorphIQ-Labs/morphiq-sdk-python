@@ -1,10 +1,10 @@
 {
   "repository": "https://gitlab.com/prophetizo/morphiq-labs/sites/morphiq-api",
-  "source_commit": "b560d3adc83cb89ba4d8d9f5a727c9da523761db",
+  "source_commit": "742d0ba01bf87a03bb5caf49a22bcd99c373867e",
   "source_path": "services/api/openapi.json",
-  "contract_version": "1.2.0",
-  "sha256": "4a335e46aecb1f91e5224b23b50b79a2f1f95ea147f0ad2051387a668c6954af",
-  "import_method": "Copied byte-for-byte from reviewed API v1.4.0 release source b560d3adc83cb89ba4d8d9f5a727c9da523761db. The production API (https://api.morphiqlabs.com/openapi.json) matches these bytes (2026-12-24). Changes since v0.10.4: batch maxItems raised from 100 to 500, optional RateCard.mcp_cu_per_unit added, and contract version bumped to 1.2.0. Recorded fixture identities are unchanged.",
+  "contract_version": "1.3.0",
+  "sha256": "9793b99d46d829fd1a2a44c6fc7d592c43a4ec87f82f5dc894a64e7e1bc746f9",
+  "import_method": "Copied byte-for-byte from the reviewed MorphIQ API merge commit for !401. Adds GET /v1/account and AccountService/Get. Recorded fixtures retain their original identities. This identifies the source contract independently of deployment.",
   "covered_operations": [
     "POST /v1/options:price",
     "POST /v1/options:batch-price",
@@ -17,6 +17,7 @@
     "POST /v1/options:implied-greeks",
     "POST /v1/options:batch-implied-greeks",
     "POST /v1/series:identify-regime",
+    "GET /v1/account",
     "GET /v1/models",
     "GET /v1/rate-card",
     "POST /v1/rate-card:quote",
@@ -33,11 +34,12 @@
     "note": "Existing synthetic pricing fixtures retain their recorded API v0.10.0 identity; their responses are validated against the current contract separately."
   },
   "protobuf": {
-    "source_commit": "b560d3adc83cb89ba4d8d9f5a727c9da523761db",
+    "source_commit": "742d0ba01bf87a03bb5caf49a22bcd99c373867e",
     "source_path": "services/api/proto/morphiq/api/v1",
     "descriptor_path": "src/morphiq_sdk/_grpc_descriptor.bin",
-    "descriptor_sha256": "3bd8a58c3c95acbc7a68c5650c6303292b54bae7014ad9eb3fcd7e8bfb3e898a",
+    "descriptor_sha256": "2e51e2b0868c7e6c05aa1f829d4c7a08b9c1863ee1b288c9a6e668979242989b",
     "files": {
+      "account.proto": "e3c8c109f761927620113ce19198a13783d63d90f4638ff950090ae33fe2042c",
       "books.proto": "5ba5a684e3fb257132f2aa04e20360f1c54cfe11f7f323829f59ff674035c40f",
       "models.proto": "8a6036559353ae630665b9c2310af381e7d47e9b23bd307879ddde1f6a48be69",
       "options.proto": "4b92e193434de89157383e57f43c77c8fc71f924046defd1f6b9dd5e067908be",

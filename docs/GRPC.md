@@ -1,9 +1,10 @@
 # Unary gRPC transport
 
-Every public MorphIQ API v1 operation (all 19 methods across 5 services) is
-served over unary gRPC at `api.morphiqlabs.com:443` (TLS, ALPN `h2`) with the
-same API key, request/response semantics, limits, CU prices and error details
-as HTTP. See the hosted [gRPC API guide](https://developers.morphiqlabs.com/docs/grpc).
+The SDK maps all 20 operations in its API v1 snapshot to six unary gRPC
+services. The default endpoint is `api.morphiqlabs.com:443` (TLS, ALPN `h2`).
+Account inspection requires a deployment with the account reader enabled.
+HTTP and gRPC share the same API key, request and response models, limits,
+CU prices and error details. See the hosted [gRPC API guide](https://developers.morphiqlabs.com/docs/grpc).
 
 ## Install the optional extra
 
@@ -42,7 +43,7 @@ async with AsyncMorphIQ(protocol="grpc") as client:
     response = await client.options.price(request, max_cu=quote.quote.total_cu)
 ```
 
-## Service coverage (19 of 19)
+## Service coverage
 
 | SDK collection | gRPC service (`morphiq.api.v1`) | Methods |
 | --- | --- | --- |
@@ -50,6 +51,7 @@ async with AsyncMorphIQ(protocol="grpc") as client:
 | `client.books` | `BooksService` | `Revalue`, `Explain`, `SolveScenario` |
 | `client.series` | `SeriesService` | `IdentifyRegime` |
 | `client.models` | `ModelsService` | `List` (public; sends no `authorization` metadata) |
+| [`client.account`](API.md#account-status-and-cu-usage) | `AccountService` | `Get` (empty request, zero CU) |
 | `client.rate_card` | `RateCardService` | `Get`, `Quote` (all 16 quotable operations) |
 
 ## Authentication, ceilings, errors and retries

@@ -25,7 +25,7 @@ def test_examples_import_without_credentials_or_requests():
         [
             sys.executable,
             "-c",
-            "import examples.rate_card_quote, examples.list_models, "
+            "import examples.account, examples.rate_card_quote, examples.list_models, "
             "examples.price_european, examples.price_american, "
             "examples.price_async, examples.quickstart, "
             "examples.identify_regime, examples.identify_regime_async, "

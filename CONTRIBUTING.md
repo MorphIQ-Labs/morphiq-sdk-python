@@ -42,17 +42,18 @@ suitable for downstream consumers; locks make CI/container builds reproducible.
 
 Ordinary tests use synthetic native-response fixtures and a loopback replay
 server. To opt into native service comparison, build the API source recorded in
-contracts/provenance.json, start it on a controlled local port in open admission
-mode, then run:
+contracts/provenance.json and start it on a controlled local port with
+`MORPHIQ_API_ADMISSION=open` and `MORPHIQ_API_GRPC_ENABLED=true`. Then run
 
 ```sh
 MORPHIQ_TEST_API_URL=http://127.0.0.1:18080 python -m pytest -q -m integration
 ```
 
 The tests verify the served contract digest before sending every covered option,
-batch, workflow, regime and model-catalog request. Rate-card reads and quotes need
-a signed policy publication; an open-admission service has none, so that test
-skips there.
+batch, workflow, regime and model-catalog request. They check that open
+admission reports account inspection as unavailable over HTTP and gRPC.
+Rate-card reads and quotes require a signed policy publication, so the
+rate-card test skips in open mode.
 Never point it at a billed production endpoint. Native integration requires the
 API repository's build access; public SDK tests/builds do not.
 
