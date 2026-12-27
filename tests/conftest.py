@@ -178,3 +178,50 @@ def failing_api(request, cases):
         server.shutdown()
         server.server_close()
         thread.join()
+
+
+@pytest.fixture
+def account_response():
+    """Synthetic account evidence with exact counters beyond float precision."""
+    provenance = json.loads((ROOT / "contracts/provenance.json").read_text())
+    return {
+        "account": {
+            "account_id": "0000000000000000000000000000002a",
+            "status": "active",
+            "as_of": "2026-12-26T10:00:00Z",
+            "budget": {
+                "period": "utc_calendar_month",
+                "allowance_cu": 5000,
+                "period_start": "2026-12-01T00:00:00Z",
+                "billing_period_end": "2027-01-01T00:00:00Z",
+            },
+            "policy": {
+                "plan": "standard",
+                "revision": "a" * 64,
+                "valid_until": "2026-12-27T00:00:00Z",
+                "limit_scope": "instance",
+                "max_items_per_request": 100,
+                "max_concurrent_requests": 2,
+                "requests_per_second": 3,
+                "burst_requests": 4,
+            },
+            "usage": {
+                "unallocated_balance_cu": 91,
+                "outstanding_grants_cu": 10,
+                "settled_cu_all_time": 2**64 - 101,
+                "credited_cu_all_time": 1,
+                "forgiven_overage_cu_all_time": 0,
+                "deposited_cu_all_time": 2**64 - 1,
+                "overage_cu_all_time": 0,
+                "expired_allowance_cu_all_time": 0,
+                "settlement_loss_cu": 0,
+                "provisional": True,
+            },
+        },
+        "metadata": {
+            "request_id": "account-test",
+            "service_version": "fixture",
+            "contract": {"version": provenance["contract_version"], "sha256": provenance["sha256"]},
+            "billing": {"charged_cu": 0},
+        },
+    }

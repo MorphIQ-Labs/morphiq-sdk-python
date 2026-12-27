@@ -345,3 +345,46 @@ assert loaded_closes is None and loaded_ticker is None and not analyze_button.di
     output = run_workspace("regime/identification.ipynb", code, endpoint, tmp_path)
     assert "may still be forming" in output
     assert len(received) == 1
+
+
+def test_account_workspace_refresh_is_explicit_and_clears_stale_data(account_response, tmp_path):
+    calls = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            calls.append((self.path, self.headers["Authorization"]))
+            if len(calls) == 1:
+                self.send_response(200)
+                payload = account_response
+            else:
+                self.send_response(429)
+                self.send_header("Retry-After", "10")
+                payload = {"code": "rate_limited"}
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(payload).encode())
+
+        def log_message(self, *_args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            run_workspace(
+                "cost/account.ipynb",
+                """
+assert last_response is None
+refresh.click()
+assert last_response.account.usage.credited_cu_all_time == 1
+assert last_response.metadata.charged_cu == 0
+refresh.click()
+assert last_response is None and not refresh.disabled
+""",
+                f"http://127.0.0.1:{server.server_port}",
+                tmp_path,
+            )
+        finally:
+            server.shutdown()
+            thread.join()
+    assert calls == [("/v1/account", "Bearer ui-test-key")] * 2

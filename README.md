@@ -18,15 +18,14 @@ and [API reference](https://developers.morphiqlabs.com/docs) for hosted service 
 or browse the repository [documentation index](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/README.md)
 and [Python API reference](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/API.md).
 
-This client targets the MorphIQ API **0.10** surface (**API v1 · Beta**,
-contract label `0.1.0`): `collection:verb` routes, `option` / `market` / `model`
+This client targets the [reviewed API v1 contract](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/CONTRACT.md).
+It uses typed `option` / `market` / `model`
 requests, grouped response metadata and RFC 9457 problem errors. Methods are
 grouped by collection and spell each operation's canonical id, for example
-`client.options.price(...)` for `options.price`. The SDK is published on PyPI
-for this contract; SDK 0.2.1 uses the retired API routes. See the
+`client.options.price(...)` for `options.price`. SDK 0.2.1 uses the retired API routes. See the
 [0.10.0 migration guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/API_0_10_ADOPTION.md)
 and [model capabilities](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/MODELS.md): BSM/BS1993 support batches
-up to 100; QdFp and cash-dividend finite difference support single price and IV.
+up to 500 contracts subject to account limits. QdFp and cash-dividend finite difference support single price and IV.
 
 ## Quickstart
 
@@ -133,9 +132,29 @@ signed positions, strategy membership and expiry/strike P&L attribution.
 See the [scenario and book guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/SCENARIOS.md)
 and the standalone notebooks in `notebooks/scenarios/` and `notebooks/books/`.
 
+## Check account status and CU usage
+
+With `MORPHIQ_API_KEY` set, call `client.account.get()` or
+`await client.account.get()` for one zero-CU read. This requires an SDK
+build with the account collection and an API deployment with account
+inspection enabled. The key selects the account.
+
+```python
+from morphiq_sdk import MorphIQ
+
+with MorphIQ() as client:
+    response = client.account.get()
+    print(response.account.status, response.account.as_of)
+    print(response.account.usage.settled_cu_all_time)
+```
+
+Settled CU are lifetime totals and can lag recent charges. Read on demand.
+See the [account guide](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/docs/API.md#account-status-and-cu-usage)
+and [standalone example](https://github.com/MorphIQ-Labs/morphiq-sdk-python/blob/main/examples/account.py).
+
 ## Unary gRPC transport
 
-Install the optional `grpc` extra to call all 19 API v1 operations over unary
+Install the optional `grpc` extra to call all 20 API v1 operations over unary
 gRPC with the same typed models, `max_cu` ceilings and error classes:
 
 ```sh

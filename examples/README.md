@@ -147,6 +147,14 @@ python examples/tabular_price.py
 See [the pandas adapter guide](../docs/PANDAS.md) for partial results, identifiers,
 units and exact charge totals. Pandas is optional and conversion makes no API calls.
 
+## Account status and CU usage
+
+Run `python examples/account.py` with `MORPHIQ_API_KEY` set to read the
+account that owns the key. The command sends one authenticated request,
+costs zero CU and never retries. It requires account inspection on the
+target API. See [account usage](../docs/API.md#account-status-and-cu-usage)
+for settlement timing and throttling.
+
 ## Model catalog and rate card
 
 ```sh

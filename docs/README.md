@@ -1,6 +1,6 @@
 # SDK documentation
 
-This SDK targets the API 0.10.0 contract (**API v1 · Beta**). Coming from SDK
+This SDK targets the [reviewed API v1 contract](CONTRACT.md). Coming from SDK
 0.2.1? See the [0.10.0 migration guide](API_0_10_ADOPTION.md). See
 [model capabilities](MODELS.md) for supported operations, 500-item batch ceiling
 and unavailable-Greek semantics.
@@ -8,7 +8,7 @@ and unavailable-Greek semantics.
 Start with [API access, installation and your first request](QUICKSTART.md).
 The [client and model reference](API.md) lists every supported method, its inputs,
 response types, configuration and errors. Methods are grouped by collection:
-`client.options`, `client.books`, `client.series`, `client.models` and `client.rate_card`.
+`client.options`, `client.books`, `client.series`, `client.models`, `client.account` and `client.rate_card`.
 
 | Task | Guide | Executable examples |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ response types, configuration and errors. Methods are grouped by collection:
 | Revalue, explain and solve books | [Books and signed P&L](SCENARIOS.md#books) | [Revalue](../examples/book_revalue.py), [explain](../examples/book_explain.py), [solve](../examples/book_solve.py) |
 | Discover models | [Model capabilities](MODELS.md) | [Public discovery](../examples/list_models.py) |
 | Calculate standard Greeks | [Greeks and units](GREEKS.md#standard-five) | [Standard Greeks](../examples/standard_greeks.py) |
+| Inspect account status and CU usage | [Account inspection](API.md#account-status-and-cu-usage) | [Single read](../examples/account.py), [interactive workspace](../notebooks/cost/account.ipynb) |
 | Read your rate card and quote requests | [Rate card and quotes](RATE_CARD.md) | [Quote and optional capped execution](../examples/rate_card_quote.py) |
 | Price European/American options | [Pricing quickstart](QUICKSTART.md) | [European](../examples/price_european.py), [American](../examples/price_american.py), [async](../examples/price_async.py) |
 | Calculate price and ten Greeks | [Greeks and units](GREEKS.md) | [Sync](../examples/greeks.py), [async](../examples/greeks_async.py) |

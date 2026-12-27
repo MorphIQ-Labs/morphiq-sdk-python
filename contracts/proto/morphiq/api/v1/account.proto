@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package morphiq.api.v1;
+
+import "morphiq/api/v1/options.proto";
+
+// Inspect the account that owns the authenticated key. Charges zero CU.
+service AccountService {
+  rpc Get(AccountServiceGetRequest) returns (AccountServiceGetResponse);
+}
+
+message AccountServiceGetRequest {}
+
+message AccountServiceGetResponse {
+  AccountSummary account = 1;
+  ResponseMetadata metadata = 2;
+}
+
+message AccountSummary {
+  string account_id = 1;
+  string status = 2;
+  string as_of = 3;
+  AccountBudget budget = 4;
+  AccountPolicy policy = 5;
+  AccountUsage usage = 6;
+}
+
+message AccountBudget {
+  string period = 1;
+  uint64 allowance_cu = 2;
+  string period_start = 3;
+  optional string billing_period_end = 4;
+}
+
+// A separate observation from the account ledger. Omitted if unverifiable.
+message AccountPolicy {
+  string plan = 1;
+  string revision = 2;
+  string valid_until = 3;
+  string limit_scope = 4;
+  uint64 max_items_per_request = 5;
+  optional uint32 max_concurrent_requests = 6;
+  optional uint32 requests_per_second = 7;
+  optional uint32 burst_requests = 8;
+}
+
+message AccountUsage {
+  uint64 unallocated_balance_cu = 1;
+  uint64 outstanding_grants_cu = 2;
+  uint64 settled_cu_all_time = 3;
+  uint64 credited_cu_all_time = 4;
+  uint64 forgiven_overage_cu_all_time = 5;
+  uint64 deposited_cu_all_time = 6;
+  uint64 overage_cu_all_time = 7;
+  uint64 expired_allowance_cu_all_time = 8;
+  uint64 settlement_loss_cu = 9;
+  bool provisional = 10;
+}

@@ -23,6 +23,7 @@ NOTEBOOK_CASES = {
     "start-here.ipynb": (),
     "pricing/models.ipynb": (),  # Explicit actions tested in test_api_v050.
     "pricing/standard-five.ipynb": (),
+    "cost/account.ipynb": (),  # Only an explicit refresh reads the account.
     "cost/quotation.ipynb": (),  # Setup is inert; test_cost exercises explicit actions.
     "pricing/options.ipynb": (
         "batch-price-sweep",

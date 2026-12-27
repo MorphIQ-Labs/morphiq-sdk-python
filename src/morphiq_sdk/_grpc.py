@@ -2,7 +2,7 @@
 
 The core SDK stays pure-Python (HTTPX + Pydantic). Installing ``morphiq-sdk[grpc]``
 adds ``grpcio`` and ``protobuf`` and enables ``MorphIQ(protocol="grpc")`` and
-``AsyncMorphIQ(protocol="grpc")`` across all 19 public API v1 operations using the
+``AsyncMorphIQ(protocol="grpc")`` across all 20 public API v1 operations using the
 same typed request/response models, ``max_cu`` ceilings, error classes, and
 no-retry semantics as HTTP.
 """
@@ -124,6 +124,11 @@ GRPC_ROUTES: dict[str, GrpcRoute] = {
         "/morphiq.api.v1.SeriesService/IdentifyRegime",
         "SeriesServiceIdentifyRegimeRequest",
         "SeriesServiceIdentifyRegimeResponse",
+    ),
+    "v1/account": GrpcRoute(
+        "/morphiq.api.v1.AccountService/Get",
+        "AccountServiceGetRequest",
+        "AccountServiceGetResponse",
     ),
     "v1/models": GrpcRoute(
         "/morphiq.api.v1.ModelsService/List",

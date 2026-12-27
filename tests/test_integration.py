@@ -289,3 +289,12 @@ def test_native_rate_card_and_quote_when_policy_is_published(cases):
         quote = client.rate_card.quote(request)
         assert quote.quote.total_cu >= 0
         assert quote.metadata.billing is not None
+
+
+@pytest.mark.parametrize("protocol", ["http", "grpc"])
+def test_native_open_service_has_no_account_reader(protocol):
+    with MorphIQ(base_url=ENDPOINT, allow_unauthenticated=True, protocol=protocol) as client:
+        with pytest.raises(APIError) as caught:
+            client.account.get()
+    assert caught.value.status_code == 503
+    assert caught.value.code == "admission_unavailable"

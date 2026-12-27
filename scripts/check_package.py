@@ -186,6 +186,11 @@ def main() -> None:
                 from morphiq_sdk._grpc import decode_response, encode_request
 
                 case = json.loads(Path(sys.argv[1]).read_text())['cases'][0]
+                assert encode_request('AccountServiceGetRequest', {}) == b''
+                usage = {'settled_cu_all_time': 2**64 - 1}
+                raw_usage = encode_request('AccountUsage', usage)
+                decoded = decode_response('AccountUsage', raw_usage)
+                assert decoded['settled_cu_all_time'] == 2**64 - 1
                 raw_req = encode_request('PriceRequest', case['request'])
                 assert decode_response('PriceRequest', raw_req) == case['request']
                 raw_res = encode_request('PriceResponse', case['response'])

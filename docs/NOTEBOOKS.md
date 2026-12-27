@@ -12,7 +12,7 @@ docker compose up --build
 Open the local token-authenticated URL printed by Jupyter to reach Start Here.
 Choose [available models](../notebooks/pricing/models.ipynb),
 [standard-five Greeks](../notebooks/pricing/standard-five.ipynb),
-[cost quotation](../notebooks/cost/quotation.ipynb), [option pricing](../notebooks/pricing/options.ipynb) or
+[account usage](../notebooks/cost/account.ipynb), [cost quotation](../notebooks/cost/quotation.ipynb), [option pricing](../notebooks/pricing/options.ipynb) or
 [regime analysis](../notebooks/regime/identification.ipynb), then select
 **Run → Run All Cells** to initialize the controls. The start page and all
 workspaces are included in the image.

@@ -813,6 +813,65 @@ class QuotedModel(_Response):
     quantity: int = Field(ge=0)
 
 
+_AccountU64 = Annotated[int, Field(ge=0, le=2**64 - 1)]
+_AccountU32 = Annotated[int, Field(ge=0, le=2**32 - 1)]
+
+
+class AccountUsage(_Response):
+    """Ledger counters in CU. Settled usage is gross and can lag recent charges."""
+
+    unallocated_balance_cu: _AccountU64
+    outstanding_grants_cu: _AccountU64
+    settled_cu_all_time: _AccountU64
+    credited_cu_all_time: _AccountU64
+    forgiven_overage_cu_all_time: _AccountU64
+    deposited_cu_all_time: _AccountU64
+    overage_cu_all_time: _AccountU64
+    expired_allowance_cu_all_time: _AccountU64
+    settlement_loss_cu: _AccountU64
+    provisional: bool
+
+
+class AccountBudget(_Response):
+    """Scheduled funding period. Usage counters span billing periods."""
+
+    period: str
+    allowance_cu: _AccountU64
+    period_start: str
+    billing_period_end: str | None = None
+
+
+class AccountPolicy(_Response):
+    """Verified compute policy observed separately from the ledger."""
+
+    plan: str
+    revision: str
+    valid_until: str
+    limit_scope: str
+    max_items_per_request: _AccountU64
+    max_concurrent_requests: _AccountU32 | None = None
+    requests_per_second: _AccountU32 | None = None
+    burst_requests: _AccountU32 | None = None
+
+
+class AccountSummary(_Response):
+    """Account owning the API key, with optional budget and compute policy."""
+
+    account_id: str
+    status: str
+    as_of: str
+    usage: AccountUsage
+    budget: AccountBudget | None = None
+    policy: AccountPolicy | None = None
+
+
+class AccountGetResponse(_EvidenceResponse):
+    """Account inspection result and the receipt for this zero-CU read."""
+
+    account: AccountSummary
+    metadata: ResponseMetadata
+
+
 class RateCardGetResponse(_EvidenceResponse):
     """Your active rate card. Reading it executes nothing and charges no CUs."""
 

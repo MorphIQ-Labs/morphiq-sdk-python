@@ -29,6 +29,7 @@ from ._grpc import (
 )
 from .errors import APIError, RateLimitError, RequestTimeout, ResponseError, TransportError
 from .models import (
+    AccountGetResponse,
     BooksExplainRequest,
     BooksExplainResponse,
     BooksRevalueRequest,
@@ -73,6 +74,7 @@ from .workflows import AsyncBatchWorkflow, BatchWorkflow, _prepare_chunks
 
 _ResponseType = TypeVar(
     "_ResponseType",
+    AccountGetResponse,
     OptionsRevalueResponse,
     OptionsSolveScenarioResponse,
     BooksRevalueResponse,
@@ -550,6 +552,17 @@ class ModelsMethods:
         )
 
 
+class AccountMethods:
+    """Account status and CU usage for the authenticated key."""
+
+    def __init__(self, client: _Sender) -> None:
+        self._client = client
+
+    def get(self) -> AccountGetResponse:
+        """``account.get`` reads the account on demand for zero CU."""
+        return self._client._request("GET", "v1/account", None, AccountGetResponse, billable=False)
+
+
 class RateCardMethods:
     """The ``rate_card`` singleton: your active rate card and exact quotes."""
 
@@ -842,6 +855,19 @@ class AsyncModelsMethods:
         )
 
 
+class AsyncAccountMethods:
+    """Account status and CU usage for the authenticated key."""
+
+    def __init__(self, client: _AsyncSender) -> None:
+        self._client = client
+
+    async def get(self) -> AccountGetResponse:
+        """``account.get`` reads the account on demand for zero CU."""
+        return await self._client._request(
+            "GET", "v1/account", None, AccountGetResponse, billable=False
+        )
+
+
 class AsyncRateCardMethods:
     """Async ``rate_card`` singleton."""
 
@@ -876,11 +902,11 @@ class MorphIQ:
     """Synchronous API client. No retries or redirects are performed.
 
     Operations are grouped by collection: ``client.options``, ``client.books``, ``client.series``,
-    ``client.models`` and ``client.rate_card``.
+    ``client.models``, ``client.account`` and ``client.rate_card``.
     The API URL defaults to https://api.morphiqlabs.com; override it with
     ``base_url`` or MORPHIQ_API_BASE_URL. ``api_key`` falls back to MORPHIQ_API_KEY.
     Pass ``protocol="grpc"`` (with ``morphiq-sdk[grpc]`` installed) to call the same
-    19 operations over unary gRPC. A numeric timeout applies to connect/read/write/pool
+    20 operations over unary gRPC. A numeric timeout applies to connect/read/write/pool
     waits (or the per-call gRPC deadline); pass ``httpx.Timeout`` to tune HTTP separately.
     Use a context manager or close().
     """
@@ -930,6 +956,7 @@ class MorphIQ:
         self.books = BooksMethods(self)
         self.series = SeriesMethods(self)
         self.models = ModelsMethods(self)
+        self.account = AccountMethods(self)
         self.rate_card = RateCardMethods(self)
 
     def _request(
@@ -1046,6 +1073,7 @@ class AsyncMorphIQ:
         self.books = AsyncBooksMethods(self)
         self.series = AsyncSeriesMethods(self)
         self.models = AsyncModelsMethods(self)
+        self.account = AsyncAccountMethods(self)
         self.rate_card = AsyncRateCardMethods(self)
 
     async def _request(
